@@ -162,9 +162,8 @@ export default function HeroScene({ cfg }) {
               className={`absolute top-0 flex -translate-y-1/2 items-center gap-1.5 whitespace-nowrap ${c.side === 'left' ? 'right-3 flex-row-reverse' : 'left-3'}`}
             >
               <span className="h-px w-4 bg-ink/60" />
-              <span className="rounded-lg bg-white/95 px-2.5 py-1.5 leading-tight shadow-[0_6px_18px_-6px_rgb(0_0_0/0.35)] backdrop-blur">
-                <span className="block text-[10px] font-medium text-dust">{c.caption}</span>
-                <span className="block text-[12px] font-semibold text-ink">{c.text}</span>
+              <span className="rounded-full bg-white/90 px-2.5 py-1 text-[11.5px] font-semibold leading-tight text-ink shadow-[0_2px_8px_-3px_rgb(0_0_0/0.3)] backdrop-blur">
+                {c.text}
               </span>
             </span>
           </div>
