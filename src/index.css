@@ -71,6 +71,32 @@ input[type=number] { -moz-appearance: textfield; }
 }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sheet-up { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+/* Нүүрний үнэ: 3D дээрх хэмжээсийн шугам шиг |——— үнэ ———| */
+.measure-line { flex: 1; height: 2px; background: var(--color-ink); }
+.measure-end { width: 2px; height: 18px; background: var(--color-ink); border-radius: 1px; }
+.measure { animation: measure .45s cubic-bezier(.2,.8,.2,1); transform-origin: center; }
+@keyframes measure { from { transform: scaleX(.82); opacity: .35; } to { transform: none; opacity: 1; } }
+
+/* 3 алхам: рулетк. Утсанд босоо, том дэлгэцэнд хэвтээ; см тутам жижиг, 5 см тутам том зураас */
+.tape { position: relative; }
+.tape::before {
+  content: ""; position: absolute; left: 19px; top: 20px; bottom: 34px; width: 22px;
+  background:
+    linear-gradient(var(--color-ink), var(--color-ink)) 0 0 / 2px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--color-ink) 0 1.5px, transparent 1.5px 40px) 2px 0 / 14px 100% no-repeat,
+    repeating-linear-gradient(180deg, rgb(17 17 17 / .45) 0 1px, transparent 1px 8px) 2px 0 / 8px 100% no-repeat;
+}
+.tape-mark { box-shadow: 0 0 0 5px var(--color-mist); }
+@media (min-width: 1024px) {
+  .tape::before {
+    left: 20px; right: 0; top: 19px; bottom: auto; width: auto; height: 22px;
+    background:
+      linear-gradient(var(--color-ink), var(--color-ink)) 0 0 / 100% 2px no-repeat,
+      repeating-linear-gradient(90deg, var(--color-ink) 0 1.5px, transparent 1.5px 40px) 0 2px / 100% 14px no-repeat,
+      repeating-linear-gradient(90deg, rgb(17 17 17 / .45) 0 1px, transparent 1px 8px) 0 2px / 100% 8px no-repeat;
+  }
+}
+
 /* Нүүр хуудас: гүйлгэхэд хэсгүүд доороос зөөлөн гарч ирнэ */
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
 .reveal.in { opacity: 1; transform: none; }
