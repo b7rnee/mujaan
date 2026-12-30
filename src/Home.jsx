@@ -20,10 +20,10 @@ const SHOWCASE = [
     },
   },
   {
-    id: 'mid', band: '4.5–6 сая', label: 'Хүрэн + цөцгий', size: 'Булангийн гал тогоо 190 × 150 см',
+    id: 'mid', band: '4.5–6 сая', label: 'Хар хүрэн мод', size: 'Булангийн гал тогоо 190 × 150 см',
     cfg: {
       shape: 'L', A: 190, B: 150, uppers: 'standard',
-      facade: 'ru_dsp', facadeColor: 'darkwood', upperFacade: 'hansol', upperColor: 'cream',
+      facade: 'ru_dsp', facadeColor: 'darkwood', upperFacade: 'ru_dsp', upperColor: 'darkwood',
       countertop: 'ldsp', counterColor: 'travertine', backsplash: 'tile', backsplashColor: 'tileBeige',
     },
   },
@@ -264,14 +264,6 @@ export default function Home({ onStart }) {
               className="flex h-14 items-center justify-center gap-2 rounded-full bg-white px-7 text-[16px] font-semibold text-ink active:scale-[0.99]"
             >
               Залгах · {CONTACT.phone}
-            </a>
-            <a
-              href={CONTACT.pitchPdf}
-              target="_blank"
-              rel="noopener"
-              className="flex h-14 items-center justify-center rounded-full border border-white/35 px-7 text-[16px] font-semibold text-white active:scale-[0.99]"
-            >
-              Танилцуулга татах (PDF)
             </a>
           </div>
         </div>

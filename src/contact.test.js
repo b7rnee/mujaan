@@ -8,8 +8,8 @@ describe('CONTACT', () => {
     expect(CONTACT.tel).toBe('tel:+97695041705')
   })
 
-  it('танилцуулга PDF public/ дотор байна', () => {
-    expect(CONTACT.pitchPdf).toBe('/mujaan-hamtyn-ajillagaa.pdf')
-    expect(existsSync('public' + CONTACT.pitchPdf)).toBe(true)
+  it('цехийн танилцуулга PDF сайтаас татагдахгүй', () => {
+    expect(CONTACT.pitchPdf).toBeUndefined()
+    expect(existsSync(new URL('../public/mujaan-hamtyn-ajillagaa.pdf', import.meta.url))).toBe(false)
   })
 })

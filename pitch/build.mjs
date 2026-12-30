@@ -1,4 +1,4 @@
-// pitch/mujaan-sponsor.html → public/mujaan-hamtyn-ajillagaa.pdf (+ Downloads хуулбар, хуудас бүрийн PNG)
+// pitch/mujaan-sponsor.html → pitch/out/mujaan-hamtyn-ajillagaa.pdf (+ Downloads хуулбар, хуудас бүрийн PNG). Сайтад тавихгүй, цех рүү гараар илгээнэ.
 import puppeteer from 'puppeteer-core'
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -8,7 +8,7 @@ import { join } from 'node:path'
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const here = fileURLToPath(new URL('.', import.meta.url))
 const html = join(here, 'mujaan-sponsor.html')
-const pdf = join(here, '..', 'public', 'mujaan-hamtyn-ajillagaa.pdf')
+const pdf = join(here, 'out', 'mujaan-hamtyn-ajillagaa.pdf')
 const outDir = join(here, 'out')
 const copyDir = join(homedir(), 'Downloads', 'mujaan-sponsor')
 mkdirSync(outDir, { recursive: true })
