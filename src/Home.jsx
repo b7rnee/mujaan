@@ -252,6 +252,13 @@ export default function Home({ onStart }) {
           <Logo className="size-6" /> Мужаан
         </span>
         <span>Ойролцоо үнэ. Жинхэнэ үнэ цех, хавтан, хэмжилтээс хамаарна.</span>
+        <a
+          href={CONTACT.partnerMail}
+          className="flex items-center gap-3 rounded-2xl bg-mist px-4 py-3.5 text-[15px] font-semibold leading-snug text-ink active:bg-[#e6e6e6] lg:max-w-md"
+        >
+          <MailIcon />
+          <span className="min-w-0 flex-1">Та материал борлуулагч эсвэл үйлдвэр, цехийн газартай бол манайхтай холбогдоорой</span>
+        </a>
         {SHOW_PARTNERS && (
           <a href={CONTACT.tel} className="font-semibold text-ink">
             Холбоо барих: {CONTACT.phone}
@@ -353,6 +360,15 @@ function RotateIcon() {
     <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M16 10a6 6 0 1 1-2-4.5" />
       <path d="M16 3v3.5h-3.5" />
+    </svg>
+  )
+}
+
+function MailIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <path d="m4 7 8 6 8-6" />
     </svg>
   )
 }

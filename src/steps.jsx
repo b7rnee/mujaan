@@ -12,8 +12,10 @@ import {
 
 const Services = ({ cfg, set }) => (
   <Section title="Үйлчилгээ">
-    <Toggle label="Угсралт, суурилуулалт" hint="Мастер ирж угсарна" checked={cfg.install} onChange={(v) => set({ install: v })} />
-    <Toggle label="Хүргэлт" hint="Улаанбаатар дотор" checked={cfg.delivery} onChange={(v) => set({ delivery: v })} />
+    <div className="grid grid-cols-2 gap-2">
+      <Toggle label="Угсралт" hint="Мастер ирж угсарна" checked={cfg.install} onChange={(v) => set({ install: v })} />
+      <Toggle label="Хүргэлт" hint="Улаанбаатар дотор" checked={cfg.delivery} onChange={(v) => set({ delivery: v })} />
+    </div>
   </Section>
 )
 
@@ -32,7 +34,7 @@ function StylePanel({ type, cfg, set }) {
   return (
     <>
       <Section title="Өнгө, материал" hint="Дарж сонгоно">
-        <div className="space-y-2">
+        <div className="grid grid-cols-2 gap-2">
           {parts.map((p) => {
             const c = { id: cfg[p.color], ...colorOf(cfg[p.color]) }
             return <PickRow key={p.key} label={p.label} value={`${boardOf(cfg[p.board]).label} · ${c.label}`} swatch={c} onClick={() => setSheet(p.key)} />
@@ -111,6 +113,8 @@ function StylePanel({ type, cfg, set }) {
   )
 }
 
+const DimGrid = ({ children }) => <div className="grid grid-cols-3 gap-2">{children}</div>
+
 const dims = (type, cfg, set, fields) =>
   fields.map(([key, label]) => (
     <Stepper
@@ -144,12 +148,10 @@ export function getSteps(type, cfg, set) {
         title: 'Хэмжээ',
         body: (
           <>
-            <Section title="Хананы урт" hint="Хананы нэг булангаас нөгөө булан хүртэл метрээр хэмжинэ">
-              {dims('kitchen', cfg, set, walls)}
-              {cfg.island && dims('kitchen', cfg, set, [['islandLen', 'ТЭК ширээний урт']])}
-            </Section>
-            <Section title="Таазны өндөр" hint="Шалнаас тааз хүртэл. Ихэнх байранд 250–280 см">
-              {dims('kitchen', cfg, set, [['H', 'Өндөр']])}
+            <Section title="Хэмжээ" hint="Хана: нэг булангаас нөгөө булан хүртэл. Өндөр: шалнаас тааз хүртэл, ихэнх байранд 250–280 см">
+              <DimGrid>
+                {dims('kitchen', cfg, set, [...walls, ['H', 'Таазны өндөр'], ...(cfg.island ? [['islandLen', 'ТЭК ширээ']] : [])])}
+              </DimGrid>
             </Section>
             <Section title="Дээд шүүгээ">
               <Choice options={UPPERS} value={cfg.uppers} onChange={(v) => set({ uppers: v })} cols={3} />
@@ -170,7 +172,7 @@ export function getSteps(type, cfg, set) {
         body: (
           <>
             <Section title="Ухаалаг тоноглол" hint="Дарж нэмнэ">
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 {KITCHEN_EXTRAS.map((e) => (
                   <ExtraCard key={e.id} item={e} on={!!cfg.extras[e.id]} onToggle={() => set({ extras: { ...cfg.extras, [e.id]: !cfg.extras[e.id] } })} />
                 ))}
@@ -193,7 +195,7 @@ export function getSteps(type, cfg, set) {
               <Choice options={TV_LAYOUTS} value={cfg.layout} onChange={(v) => set({ layout: v })} />
             </Section>
             <Section title="Хэмжээ" hint="Хананы өргөн, таазны өндөр">
-              {dims('tv', cfg, set, cfg.layout === 'full' ? [['W', 'Өргөн'], ['H', 'Өндөр']] : [['W', 'Өргөн']])}
+              <DimGrid>{dims('tv', cfg, set, cfg.layout === 'full' ? [['W', 'Өргөн'], ['H', 'Өндөр']] : [['W', 'Өргөн']])}</DimGrid>
             </Section>
           </>
         ),
@@ -212,8 +214,10 @@ export function getSteps(type, cfg, set) {
         body: (
           <>
             <Section title="Нэмэлт зүйлс">
-              <Counter label="Шургуулга" hint="Доод тавиурт" value={cfg.drawers} onChange={(v) => set({ drawers: v })} max={6} />
-              <Toggle label="LED гэрэл" hint="Тавиурын доор зөөлөн гэрэл" checked={cfg.led} onChange={(v) => set({ led: v })} />
+              <div className="grid grid-cols-2 gap-2">
+                <Counter label="Шургуулга" hint="Доод тавиурт" value={cfg.drawers} onChange={(v) => set({ drawers: v })} max={6} />
+                <Toggle label="LED гэрэл" hint="Тавиурын доор зөөлөн гэрэл" checked={cfg.led} onChange={(v) => set({ led: v })} />
+              </div>
             </Section>
             <Services cfg={cfg} set={set} />
           </>
@@ -229,7 +233,7 @@ export function getSteps(type, cfg, set) {
       title: 'Хэмжээ',
       body: (
         <Section title="Хэмжээ" hint={hall ? 'Коридорын хананы өргөн, өндөр' : 'Шкафын өргөн, өндөр, гүн'}>
-          {dims(type, cfg, set, [['W', 'Өргөн'], ['H', 'Өндөр'], ['D', 'Гүн']])}
+          <DimGrid>{dims(type, cfg, set, [['W', 'Өргөн'], ['H', 'Өндөр'], ['D', 'Гүн']])}</DimGrid>
         </Section>
       ),
     },
@@ -240,10 +244,12 @@ export function getSteps(type, cfg, set) {
           <Section title="Хаалганы төрөл">
             <Choice options={DOORS} value={cfg.doors} onChange={(v) => set({ doors: v })} cols={3} />
           </Section>
+          <div className="grid grid-cols-2 gap-2">
           {cfg.doors !== 'open' && (
             <Toggle label="Толь" hint={hall ? 'Толин хаалга эсвэл хананы толь' : 'Хаалганы нэг хэсэг нь толь'} checked={cfg.mirror} onChange={(v) => set({ mirror: v })} />
           )}
           {hall && <Toggle label="Суудал, гутлын тавиур" hint="Гутал өмсөх суудал, дэгээ" checked={cfg.bench} onChange={(v) => set({ bench: v })} />}
+          </div>
         </>
       ),
     },
@@ -253,8 +259,10 @@ export function getSteps(type, cfg, set) {
       body: (
         <>
           <Section title="Дотор тал">
-            <Counter label="Шургуулга" hint="Доод хэсэгт татдаг шургуулга" value={cfg.drawers} onChange={(v) => set({ drawers: v })} max={9} />
-            <Toggle label="LED гэрэл" hint="Дотор талд асдаг гэрэл" checked={cfg.led} onChange={(v) => set({ led: v })} />
+            <div className="grid grid-cols-2 gap-2">
+              <Counter label="Шургуулга" hint="Доод хэсэгт" value={cfg.drawers} onChange={(v) => set({ drawers: v })} max={9} />
+              <Toggle label="LED гэрэл" hint="Дотор талд асдаг гэрэл" checked={cfg.led} onChange={(v) => set({ led: v })} />
+            </div>
           </Section>
           <Services cfg={cfg} set={set} />
         </>
@@ -277,25 +285,25 @@ function ExtraCard({ item, on, onToggle }) {
       onClick={onToggle}
       className={`relative flex flex-col overflow-hidden rounded-2xl text-left ${choiceClass(on)}`}
     >
-      <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-[14px] bg-mist">
+      <span className="relative block aspect-square w-full overflow-hidden rounded-[14px] bg-mist">
         {photo ? (
           <img src={`/accessories/${item.id}.jpg`} alt="" loading="lazy" onError={() => setPhoto(false)} className="size-full object-cover" />
         ) : (
           <span className="grid size-full place-items-center">
-            <AccessoryArt id={item.id} className="h-14 w-24" />
+            <AccessoryArt id={item.id} className="h-10 w-16" />
           </span>
         )}
         <span
-          className={`absolute right-2 top-2 grid size-7 place-items-center rounded-full text-[14px] font-bold shadow ${
+          className={`absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full text-[12px] font-bold shadow ${
             on ? 'bg-ink text-white' : 'bg-white/90 text-transparent'
           }`}
         >
           ✓
         </span>
       </span>
-      <span className="flex flex-1 flex-col px-2.5 pb-2.5 pt-2">
-        <span className="text-[14.5px] font-bold leading-tight">{item.label}</span>
-        <span className="mt-auto pt-1.5 text-[12.5px] font-semibold text-dust">{priceRange(lo, hi)}</span>
+      <span className="flex flex-1 flex-col px-2 pb-2 pt-1.5">
+        <span className="text-[12.5px] font-bold leading-tight">{item.label}</span>
+        <span className="mt-auto pt-1 text-[11px] font-semibold leading-tight text-dust">{priceRange(lo, hi)}</span>
       </span>
     </button>
   )

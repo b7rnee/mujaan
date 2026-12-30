@@ -42,16 +42,18 @@ export function Sheet({ open, title, onClose, children }) {
   )
 }
 
-// Нэг мөр: зүүн талд дээж, сонгосон утга, баруун талд сум
+// Хавтан: дээр нь өнгөний дээж, доор нь нэр ба сонгосон утга (2 баганад багтана)
 export function PickRow({ label, value, swatch, onClick }) {
   return (
-    <button type="button" onClick={onClick} className="flex w-full items-center gap-3.5 rounded-2xl bg-mist py-2.5 pl-2.5 pr-3.5 text-left active:bg-[#e6e6e6]">
-      {swatch && <span className="size-12 shrink-0 rounded-xl border border-black/10" style={{ background: swatchBackground(swatch) }} />}
-      <span className="min-w-0 flex-1">
-        <span className="block text-[13.5px] text-dust">{label}</span>
-        <span className="block truncate text-[16px] font-bold leading-snug">{value}</span>
+    <button type="button" onClick={onClick} className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-mist text-left active:bg-[#e6e6e6]">
+      {swatch && <span className="block h-14 w-full border-b border-black/5" style={{ background: swatchBackground(swatch) }} />}
+      <span className="flex flex-1 items-end gap-1 px-3 pb-2.5 pt-2">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[12.5px] text-dust">{label}</span>
+          <span className="line-clamp-2 block text-[14.5px] font-bold leading-snug">{value}</span>
+        </span>
+        <ChevronRight className="mb-0.5 size-4 shrink-0 text-dust" />
       </span>
-      <ChevronRight className="size-5 shrink-0 text-dust" />
     </button>
   )
 }
