@@ -60,7 +60,7 @@ export const colorOptions = (ids) => ids.map((id) => ({ id, ...COLORS[id] }))
 // ───────── Хаалганы хавтан ─────────
 export const BOARDS = [
   {
-    id: 'ru_dsp', label: 'ДСП', hint: '1 хавтан ≈ 150–180 мянга', tier: 1, rough: 0.6,
+    id: 'ru_dsp', label: 'ДСП', hint: '1 хавтан ≈ 140–180 мянга', tier: 1, rough: 0.6,
     colors: ['white', 'beige', 'grey', 'anthraciteDsp', 'concrete', 'milkOak', 'sonoma', 'oak', 'seaside', 'ash', 'darkwood', 'wenge'],
   },
   {
@@ -72,7 +72,7 @@ export const BOARDS = [
     colors: ['whiteGloss', 'creamGloss', 'beigeGloss', 'greyGloss', 'sageGloss', 'blueGloss', 'wineGloss', 'graphiteGloss', 'blackGloss'],
   },
   {
-    id: 'euro', label: 'Евро хавтан', hint: '1 хавтан ≈ 290–400 мянга', tier: 3, rough: 0.45,
+    id: 'euro', label: 'Евро хавтан', hint: '1 хавтан ≈ 290–360 мянга', tier: 3, rough: 0.45,
     colors: ['white', 'pearl', 'cashmere', 'stoneGrey', 'anthracite', 'naturalOak', 'halifax', 'elm', 'walnut', 'darkwood'],
   },
 ]

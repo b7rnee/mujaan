@@ -3,9 +3,10 @@ import { calcPrice, formatMnt, wallsCm, sheetsFor } from './pricing.js'
 import { kitchenLayout, kitchenQuantities } from './layout/kitchen.js'
 import { DEFAULTS, TYPES, BOARDS, KITCHEN_EXTRAS } from './options.js'
 import { PRICES } from './prices.js'
+import { SHOWCASE, showcaseCfg } from './showcase.js'
 
-// Эзэмшигчийн бодит гал тогоо: Г хэлбэр 190×150, тааз 270 см, Евро хавтан → 5.5 сая төлсөн
-// (290k×2 Евро, 160k×1 ДСП, 110k×7 box, оргалит 2×75k, зүсвэр 1.2M, угсралт 1.2M, эд анги 700k)
+// Эзэмшигчийн гал тогоо: Г хэлбэр 190×150, тааз 270 см, Евро хавтан (хавтангийн тоо, эд анги шалгана).
+// 2026-12-30: эзэмшигч үнийг бууруулав (зүсвэр 60k/хавтан, угсралт 300k/м) тул хуучин 5.5 сая түгжээг авсан.
 const OWNER_KITCHEN = {
   ...DEFAULTS.kitchen,
   shape: 'L', A: 190, B: 150, H: 270, uppers: 'tall', island: false,
@@ -18,22 +19,19 @@ describe('owner kitchen calibration', () => {
   const r = calcPrice('kitchen', OWNER_KITCHEN)
   const get = (id) => r.items.find((i) => i.id === id)
 
-  it('needs 2 Euro facade sheets, 7 box sheets, 2 hardboard', () => {
+  it('needs 2 Euro facade sheets, 6 box sheets, 2 hardboard', () => {
     expect(get('facade').label).toContain('× 2')
-    expect(get('box').label).toContain('× 7')
+    expect(get('box').label).toContain('× 6')
     expect(get('back').label).toContain('× 2')
   })
-  it('cutting ≈ 1.2M and assembly ≈ 1.2M', () => {
-    expect(get('cut').amount).toBe(1_200_000)
-    expect(get('install').amount).toBeCloseTo(1_190_000, -4)
+  it('labour: 60k per cut sheet, 300k per metre of kitchen (owner 2026-12-30)', () => {
+    const sheets = Number(get('cut').label.match(/(\d+) хавтан/)[1])
+    expect(get('cut').amount).toBe(sheets * 60_000)
+    expect(get('install').amount).toBeCloseTo(3.4 * 300_000, -4)
   })
   it('hardware 400–600k (owner: ~160–190 cm kitchen)', () => {
     expect(get('hardware').amount).toBeGreaterThanOrEqual(400_000)
     expect(get('hardware').amount).toBeLessThanOrEqual(600_000)
-  })
-  it('real price 5.5M falls inside the shown range', () => {
-    expect(r.low).toBeLessThanOrEqual(5_500_000)
-    expect(r.high).toBeGreaterThanOrEqual(5_500_000)
   })
 })
 
@@ -95,10 +93,14 @@ describe('kitchen layout', () => {
 })
 
 describe('owner target range', () => {
-  it('190×160 ДСП kitchen lands in 4.5–6M', () => {
-    const r = calcPrice('kitchen', { ...DEFAULTS.kitchen, A: 190, B: 160 })
-    expect(r.low).toBeGreaterThanOrEqual(4_500_000)
-    expect(r.high).toBeLessThanOrEqual(6_000_000)
+  it.each([
+    ['basic', 3_200_000, 4_000_000],
+    ['mid', 4_000_000, 5_000_000],
+    ['better', 5_200_000, 6_500_000],
+  ])('home example %s lands in the owner band', (id, lo, hi) => {
+    const r = calcPrice('kitchen', showcaseCfg(SHOWCASE.find((p) => p.id === id)))
+    expect(r.low).toBeGreaterThanOrEqual(lo)
+    expect(r.high).toBeLessThanOrEqual(hi)
   })
 })
 

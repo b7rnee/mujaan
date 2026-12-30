@@ -6,45 +6,13 @@ import { TypeIcon } from './components/icons.jsx'
 import { swatchBackground } from './components/ui.jsx'
 import { Logo, SceneLoading } from './AppView.jsx'
 import { CONTACT } from './contact.js'
+import { SHOWCASE, showcaseCfg } from './showcase.js'
 
 const HeroScene = lazy(() => import('./three/HeroScene.jsx'))
 
 // Цех, материал борлуулагчдад зориулсан хэсэг ба хөл хэсгийн утас. true болговол буцаж гарна.
 const SHOW_PARTNERS = false
 
-// Нүүрний 3D: монголд хамгийн их хийлгэдэг хослолууд (ДСП тавцан, ДСП/плита хормогч; чулуу ховор).
-// Хэмжээ нь тооцоолуурын үнэ `band` дотор багтахаар сонгогдсон: товч дарж орход нүүрэнд харсан үнээс зөрөхгүй.
-const SHOWCASE = [
-  {
-    id: 'basic', band: '3.5–5 сая', label: 'Цагаан, царс', size: 'Шулуун гал тогоо 240 см',
-    cfg: {
-      shape: 'I', A: 240, uppers: 'standard',
-      facade: 'ru_dsp', facadeColor: 'oak', upperFacade: 'ru_dsp', upperColor: 'white',
-      countertop: 'ldsp', counterColor: 'white', backsplash: 'ldsp', backsplashColor: 'beige',
-    },
-  },
-  {
-    id: 'mid', band: '4.5–6 сая', label: 'Хар хүрэн мод', size: 'Булангийн гал тогоо 190 × 150 см',
-    cfg: {
-      shape: 'L', A: 190, B: 150, uppers: 'standard',
-      facade: 'ru_dsp', facadeColor: 'darkwood', upperFacade: 'ru_dsp', upperColor: 'darkwood',
-      countertop: 'ldsp', counterColor: 'travertine', backsplash: 'tile', backsplashColor: 'tileBeige',
-    },
-  },
-  {
-    id: 'better', band: '6.5–8 сая', label: 'Ногоон матт', size: 'Булангийн гал тогоо 240 × 170 см',
-    cfg: {
-      shape: 'L', A: 240, B: 170, uppers: 'tall',
-      facade: 'hansol', facadeColor: 'sage', upperFacade: 'mdf_gloss', upperColor: 'whiteGloss',
-      countertop: 'ldsp', counterColor: 'white', backsplash: 'tile', backsplashColor: 'tileWhite',
-    },
-  },
-]
-const SHOWCASE_BASE = {
-  ...DEFAULTS.kitchen, H: 270,
-  extras: { ...DEFAULTS.kitchen.extras, sink: true, led: false },
-}
-const showcaseCfg = (preset) => ({ ...SHOWCASE_BASE, ...preset.cfg })
 
 // Жинхэнэ дараалал тул дугаартай: рулетк дээрх тэмдэг шиг
 const STEPS = [
