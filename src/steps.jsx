@@ -4,7 +4,7 @@ import { Sheet, PickRow, OptionChips, ColorGrid } from './components/sheet.jsx'
 import { ShapeIcon } from './components/icons.jsx'
 import {
   SHAPES, UPPERS, BOARDS, COUNTERTOPS, COUNTER_COLORS, BACKSPLASHES,
-  HARDWARE, KITCHEN_EXTRAS, DOORS, TV_LAYOUTS, LIMITS, boardOf, byId, colorOf, colorOptions, validColor,
+  KITCHEN_EXTRAS, DOORS, TV_LAYOUTS, LIMITS, boardOf, byId, colorOf, colorOptions, validColor,
 } from './options.js'
 
 const Services = ({ cfg, set }) => (
@@ -40,9 +40,6 @@ function StylePanel({ type, cfg, set }) {
             </>
           )}
         </div>
-      </Section>
-      <Section title="Нугас, бариул">
-        <Choice options={HARDWARE} value={cfg.hardware} onChange={(v) => set({ hardware: v })} />
       </Section>
 
       <Sheet open={!!part} title={part?.label ?? ''} onClose={close}>
@@ -126,7 +123,6 @@ export function getSteps(type, cfg, set) {
               <Choice options={SHAPES} value={cfg.shape} onChange={(v) => set({ shape: v })} cols={3} icon={(id, on) => <ShapeIcon id={id} on={on} />} />
             </Section>
             <Toggle label="Арал ширээ" hint="Голд нь тусдаа шүүгээ-ширээ" checked={cfg.island} onChange={(v) => set({ island: v })} />
-            <Toggle label="Хөргөгчний зай" hint="60 см зай үлдээнэ" checked={cfg.fridge} onChange={(v) => set({ fridge: v })} />
           </>
         ),
       },
@@ -201,7 +197,6 @@ export function getSteps(type, cfg, set) {
           <>
             <Section title="Нэмэлт зүйлс">
               <Counter label="Шургуулга" hint="Доод тавиурт" value={cfg.drawers} onChange={(v) => set({ drawers: v })} max={6} />
-              <Toggle label="LED гэрэл" hint="Тавиурын доор зөөлөн гэрэл" checked={cfg.led} onChange={(v) => set({ led: v })} />
             </Section>
             <Services cfg={cfg} set={set} />
           </>
@@ -242,7 +237,6 @@ export function getSteps(type, cfg, set) {
         <>
           <Section title="Дотор тал">
             <Counter label="Шургуулга" hint="Доод хэсэгт татдаг шургуулга" value={cfg.drawers} onChange={(v) => set({ drawers: v })} max={9} />
-            <Toggle label="LED гэрэл" hint="Дотор талд асдаг гэрэл" checked={cfg.led} onChange={(v) => set({ led: v })} />
           </Section>
           <Services cfg={cfg} set={set} />
         </>

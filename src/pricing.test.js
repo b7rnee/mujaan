@@ -7,10 +7,10 @@ import { DEFAULTS, TYPES, BOARDS } from './options.js'
 // (290k×2 Евро, 160k×1 ДСП, 110k×7 box, оргалит 2×75k, зүсвэр 1.2M, угсралт 1.2M, эд анги 700k)
 const OWNER_KITCHEN = {
   ...DEFAULTS.kitchen,
-  shape: 'L', A: 190, B: 150, H: 270, uppers: 'tall', fridge: false, island: false,
+  shape: 'L', A: 190, B: 150, H: 270, uppers: 'tall', island: false,
   facade: 'euro', facadeColor: 'white', upperFacade: 'euro', upperColor: 'white',
-  countertop: 'ldsp', backsplash: 'none', hardware: 'basic',
-  extras: { sink: true, led: false, cargo: false, trash: false },
+  countertop: 'ldsp', backsplash: 'none',
+  extras: { sink: true, cargo: false, trash: false },
 }
 
 describe('owner kitchen calibration', () => {
@@ -54,23 +54,22 @@ describe('mixed boards (lower ДСП + upper Hansol)', () => {
 })
 
 describe('kitchen layout', () => {
-  it('sink, oven and fridge are 60cm, doors about 40cm', () => {
-    const l = kitchenLayout({ ...DEFAULTS.kitchen, shape: 'I', A: 300, fridge: true })
+  it('sink and oven are 60cm, doors about 40cm', () => {
+    const l = kitchenLayout({ ...DEFAULTS.kitchen, shape: 'I', A: 300 })
     const a = l.runs[0]
     expect(a.lower.find((m) => m.type === 'sink').w).toBe(0.6)
     expect(a.lower.find((m) => m.type === 'oven').w).toBe(0.6)
-    expect(a.fridge).toBeCloseTo(2.4)
     for (const m of a.lower.filter((m) => m.type === 'door' || m.type === 'drawers')) {
       expect(m.w).toBeGreaterThan(0.3)
       expect(m.w).toBeLessThan(0.5)
     }
   })
   it('modules fill the wall exactly', () => {
-    const l = kitchenLayout({ ...DEFAULTS.kitchen, shape: 'I', A: 250, fridge: false })
+    const l = kitchenLayout({ ...DEFAULTS.kitchen, shape: 'I', A: 250 })
     expect(l.runs[0].cabLen).toBeCloseTo(2.5)
   })
   it('oven moves to wall B when wall A is too short', () => {
-    const l = kitchenLayout({ ...DEFAULTS.kitchen, shape: 'L', A: 150, B: 200, fridge: false })
+    const l = kitchenLayout({ ...DEFAULTS.kitchen, shape: 'L', A: 150, B: 200 })
     expect(l.runs[0].lower.some((m) => m.type === 'oven')).toBe(false)
     expect(l.runs[1].lower.some((m) => m.type === 'oven')).toBe(true)
   })

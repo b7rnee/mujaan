@@ -76,6 +76,30 @@ function Room({ info }) {
   )
 }
 
+// Хэмжээсийн шугам: from → to, хоёр үзүүрт нь tick чиглэлд богино зураас (архитектурын зураг шиг)
+function DimLines({ dims }) {
+  const positions = useMemo(() => {
+    const pts = []
+    for (const { from, to, tick } of dims) {
+      pts.push(...from, ...to)
+      for (const p of [from, to]) {
+        pts.push(p[0] - tick[0], p[1] - tick[1], p[2] - tick[2], p[0] + tick[0], p[1] + tick[1], p[2] + tick[2])
+      }
+    }
+    return new Float32Array(pts)
+  }, [dims])
+  return (
+    <lineSegments key={positions.length}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <lineBasicMaterial color="#1f3d36" />
+    </lineSegments>
+  )
+}
+
+const midpoint = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
+
 // Хэмжээний шошго: 3D цэгийг дэлгэц рүү буулгаж, Canvas-ын дээрх div-ийг хөдөлгөнө
 // (drei <Html> эхний шошгоны агуулгыг хоосон гаргадаг тул өөрсдөө зурна)
 function LabelProjector({ labels, refs }) {
@@ -112,6 +136,7 @@ export default function Scene({ type, cfg, open, glRef }) {
   const frameKey = `${type}|${cfg.shape ?? ''}|${cfg.island ?? ''}|${Math.round((info.maxX - info.minX) * 2)}|${Math.round(info.maxZ * 2)}|${Math.round(info.height * 2)}`
   const cx = (info.minX + info.maxX) / 2
   const labelRefs = useRef([])
+  const labels = useMemo(() => info.dims.map((d) => ({ tag: d.tag, text: d.text, pos: midpoint(d.from, d.to) })), [info])
   return (
     <div className="relative h-full w-full">
       <Canvas
@@ -151,7 +176,8 @@ export default function Scene({ type, cfg, open, glRef }) {
         {type === 'kitchen' && <Kitchen3D cfg={cfg} />}
         {type === 'tv' && <Tv3D cfg={cfg} />}
         {(type === 'wardrobe' || type === 'hallway') && <Cabinet3D cfg={cfg} type={type} open={open} />}
-        <LabelProjector labels={info.labels} refs={labelRefs} />
+        <DimLines dims={info.dims} />
+        <LabelProjector labels={labels} refs={labelRefs} />
 
         <OrbitControls
           makeDefault
@@ -166,7 +192,7 @@ export default function Scene({ type, cfg, open, glRef }) {
         />
         <CameraRig info={info} frameKey={frameKey} />
       </Canvas>
-      <LabelLayer labels={info.labels} refs={labelRefs} />
+      <LabelLayer labels={labels} refs={labelRefs} />
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { Box, Front, LedStrip, T, lookOf } from './parts.jsx'
+import { Box, Front, T, lookOf } from './parts.jsx'
 import { boardOf } from '../options.js'
 import { tvLayout, TV } from '../layout/cabinet.js'
 
@@ -42,11 +42,6 @@ export function Tv3D({ cfg }) {
           <Front key={i} x0={midX0 + i * fw} y0={LB_Y} w={fw} h={LB_H} z={LB_D} look={look} handle="top" />
         ),
       )}
-      {cfg.led && (
-        <group position={[midX0, 0, 0]}>
-          <LedStrip len={midW} y={LB_Y - 0.008} z={LB_D - 0.1} intensity={16} />
-        </group>
-      )}
       {full && (
         <>
           {[0, W - TOWER].map((x0) => (
@@ -80,13 +75,12 @@ export function tvScene(cfg) {
   const top = full ? H : cfg.panel ? Math.min(H, 2.4) : 1.8
   return {
     minX: 0,
-    maxX: W,
+    maxX: W + (full ? 0.2 : 0),
     maxZ: 0.4,
-    height: top,
-    walls: { left: false, right: false },
-    labels: [
-      { pos: [W / 2, top + 0.1, 0.4], text: `${cfg.W} см`, tag: 'Өргөн' },
-      ...(full ? [{ pos: [W + 0.15, H / 2, 0.4], text: `${cfg.H} см`, tag: 'Өндөр' }] : []),
+    height: top + 0.25,
+    dims: [
+      { tag: 'Өргөн', text: `${cfg.W} см`, from: [0, top + 0.14, 0.38], to: [W, top + 0.14, 0.38], tick: [0, 0.07, 0] },
+      ...(full ? [{ tag: 'Өндөр', text: `${cfg.H} см`, from: [W + 0.14, 0, 0.38], to: [W + 0.14, H, 0.38], tick: [0.07, 0, 0] }] : []),
     ],
   }
 }

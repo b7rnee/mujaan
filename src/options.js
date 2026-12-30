@@ -49,11 +49,6 @@ export const validColor = (boardId, colorId) => {
   return b.colors.includes(colorId) ? colorId : b.colors[0]
 }
 
-export const HARDWARE = [
-  { id: 'basic', label: 'Энгийн', hint: 'Хятад нугас, бариул' },
-  { id: 'premium', label: 'Брэнд', hint: 'Blum, Hettich: зөөлөн хаалттай' },
-]
-
 // ───────── Гал тогоо ─────────
 export const SHAPES = [
   { id: 'I', label: 'Шулуун', hint: 'Нэг ханын дагуу' },
@@ -89,7 +84,6 @@ export const BACKSPLASHES = [
 
 export const KITCHEN_EXTRAS = [
   { id: 'sink', label: 'Угаалтуур + холигч', hint: 'Ган угаалтуур, холигч' },
-  { id: 'led', label: 'LED гэрэл', hint: 'Дээд шүүгээний доор' },
   { id: 'cargo', label: 'Карго сагс', hint: 'Сунадаг нарийн тавиур' },
   { id: 'trash', label: 'Хогийн сав', hint: 'Татуургатай' },
 ]
@@ -115,29 +109,29 @@ export const LIMITS = {
   tv: { W: [120, 500], H: [200, 300] },
 }
 
-const COMMON = { hardware: 'basic', install: true, delivery: true }
+const COMMON = { install: true, delivery: true }
 
 export const DEFAULTS = {
   kitchen: {
     ...COMMON,
     shape: 'L', A: 300, B: 200, C: 200, H: 270, island: false, islandLen: 160,
     uppers: 'tall', facade: 'ru_dsp', facadeColor: 'white', upperFacade: 'ru_dsp', upperColor: 'white',
-    countertop: 'ldsp', counterColor: 'concrete', backsplash: 'tile', fridge: true,
-    extras: { sink: true, led: false, cargo: false, trash: false },
+    countertop: 'ldsp', counterColor: 'concrete', backsplash: 'tile',
+    extras: { sink: true, cargo: false, trash: false },
   },
   wardrobe: {
     ...COMMON,
-    W: 240, H: 250, D: 60, doors: 'sliding', mirror: true, drawers: 2, led: false,
+    W: 240, H: 250, D: 60, doors: 'sliding', mirror: true, drawers: 2,
     facade: 'ru_dsp', facadeColor: 'white',
   },
   hallway: {
     ...COMMON,
-    W: 160, H: 220, D: 40, doors: 'hinged', mirror: true, drawers: 0, led: false, bench: true,
+    W: 160, H: 220, D: 40, doors: 'hinged', mirror: true, drawers: 0, bench: true,
     facade: 'ru_dsp', facadeColor: 'oak',
   },
   tv: {
     ...COMMON,
-    W: 300, H: 260, layout: 'full', panel: true, drawers: 2, led: true,
+    W: 300, H: 260, layout: 'full', panel: true, drawers: 2,
     facade: 'hansol', facadeColor: 'greyMatt',
   },
 }

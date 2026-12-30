@@ -1,4 +1,4 @@
-import { Box, Front, HingedDoor, Clothes, Handle, LedStrip, T, MIRROR, INSIDE, lookOf } from './parts.jsx'
+import { Box, Front, HingedDoor, Clothes, Handle, T, MIRROR, INSIDE, lookOf } from './parts.jsx'
 import { boardOf } from '../options.js'
 import { closetLayout, PL } from '../layout/cabinet.js'
 
@@ -85,7 +85,6 @@ export function Cabinet3D({ cfg, type, open }) {
       <Box p={[bodyW / 2, PL + T / 2, D / 2]} s={[bodyW, T, D]} look={INSIDE} />
       {interior}
       {doors}
-      {cfg.led && <LedStrip len={bodyW} y={H - T - 0.008} z={D - 0.08} intensity={16} />}
       {l.bench && <Bench x0={bodyW} w={l.benchW} H={H} D={D} look={look} mirror={cfg.mirror} />}
     </group>
   )
@@ -118,15 +117,16 @@ function Bench({ x0, w, H, D, look, mirror }) {
 export function cabinetScene(cfg) {
   const W = cfg.W / 100
   const H = cfg.H / 100
+  const D = cfg.D / 100
+  // Хэмжээсийн шугам гадна талд: өргөн нь дээгүүр, өндөр нь баруун талаар
   return {
     minX: 0,
-    maxX: W,
-    maxZ: cfg.D / 100,
-    height: H,
-    walls: { left: false, right: false },
-    labels: [
-      { pos: [W / 2, 0.45, cfg.D / 100 + 0.06], text: `${cfg.W} см`, tag: 'Өргөн' },
-      { pos: [W + 0.15, H / 2, cfg.D / 100], text: `${cfg.H} см`, tag: 'Өндөр' },
+    maxX: W + 0.2,
+    maxZ: D,
+    height: H + 0.25,
+    dims: [
+      { tag: 'Өргөн', text: `${cfg.W} см`, from: [0, H + 0.14, D], to: [W, H + 0.14, D], tick: [0, 0.07, 0] },
+      { tag: 'Өндөр', text: `${cfg.H} см`, from: [W + 0.14, 0, D], to: [W + 0.14, H, D], tick: [0.07, 0, 0] },
     ],
   }
 }

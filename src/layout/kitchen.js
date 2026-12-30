@@ -1,5 +1,5 @@
 // Гал тогооны модулиуд: 3D зураг болон үнийн тооцоо хоёулаа эндээс уншина.
-// Стандарт: угаалтуур, плитка+духов, хөргөгч 60 см; нэг хаалгатай шүүгээ ~40 см; доод шүүгээ 80 см өндөр.
+// Стандарт: угаалтуур, плитка+духов 60 см; нэг хаалгатай шүүгээ ~40 см; доод шүүгээ 80 см өндөр.
 
 export const D = 0.6 // доод шүүгээний гүн
 export const PL = 0.1 // хөл (цоколь)
@@ -7,7 +7,7 @@ export const BODY = 0.8 // доод шүүгээний өндөр
 export const LOW = PL + BODY // тавцангийн доод түвшин
 export const UP_Y = 1.5 // дээд шүүгээний доод ирмэг
 export const UP_D = 0.32
-export const SPECIAL = 0.6 // угаалтуур, плитка, хөргөгч
+export const SPECIAL = 0.6 // угаалтуур, плитка+духов
 export const DOOR = 0.4
 const STD_UPPER = 0.8
 
@@ -38,12 +38,11 @@ export function kitchenLayout(cfg) {
   const B = cfg.B / 100
   const C = cfg.C / 100
   const shape = cfg.shape
-  const fridgeRun = cfg.fridge ? (shape === 'U' ? 'C' : 'A') : null
   const uh = upperHeight(cfg)
 
-  // ── А хана: булан | шүүгээ | угаалтуур | шүүгээ | плитка | шүүгээ | (хөргөгч)
+  // ── А хана: булан | шүүгээ | угаалтуур | шүүгээ | плитка | шүүгээ
   const cornersA = (shape !== 'I' ? 1 : 0) + (shape === 'U' ? 1 : 0)
-  const freeA = A - cornersA * D - (fridgeRun === 'A' ? SPECIAL : 0)
+  const freeA = A - cornersA * D
   const sinkOnA = freeA >= SPECIAL
   const ovenOnA = sinkOnA && freeA - SPECIAL >= SPECIAL
   const freeB = shape !== 'I' ? B - D : 0
@@ -66,7 +65,6 @@ export function kitchenLayout(cfg) {
     {
       key: 'A', pos: [0, 0, 0], rot: 0, len: A,
       lower: place(aMods), upPos: [0, 0, 0], upLen: A, bs: [0, A],
-      fridge: fridgeRun === 'A' ? A - SPECIAL : null,
     },
   ]
 
@@ -77,24 +75,21 @@ export function kitchenLayout(cfg) {
     const bMods = ovenOnB ? [...bDoors.slice(0, half), { type: 'oven', w: SPECIAL }, ...bDoors.slice(half)] : bDoors
     runs.push({
       key: 'B', pos: [0, 0, B], rot: Math.PI / 2, len: freeB,
-      lower: place(bMods), upPos: [0, 0, B], upLen: B - UP_D, bs: [0, B], fridge: null,
+      lower: place(bMods), upPos: [0, 0, B], upLen: B - UP_D, bs: [0, B],
     })
   }
 
-  // ── В хана (баруун): локал 0 = булан, төгсгөл = задгай үзүүр (хөргөгч энд)
+  // ── В хана (баруун): локал 0 = булан, төгсгөл = задгай үзүүр
   if (shape === 'U') {
-    const freeC = C - D - (fridgeRun === 'C' ? SPECIAL : 0)
     runs.push({
       key: 'C', pos: [A, 0, D], rot: -Math.PI / 2, len: C - D,
-      lower: place(fillDoors(Math.max(0, freeC))), upPos: [A, 0, UP_D], upLen: C - UP_D, bs: [-D, C - D],
-      fridge: fridgeRun === 'C' ? C - D - SPECIAL : null,
+      lower: place(fillDoors(Math.max(0, C - D))), upPos: [A, 0, UP_D], upLen: C - UP_D, bs: [-D, C - D],
     })
   }
 
-  // ── Дээд шүүгээ: ~40 см-ийн хаалганууд, хөргөгчийн дээр зай үлдээнэ
+  // ── Дээд шүүгээ: ~40 см-ийн хаалганууд
   for (const r of runs) {
-    const len = r.upLen - (r.fridge != null ? SPECIAL : 0)
-    r.upper = uh > 0 ? place(fillDoors(Math.max(0, len))) : []
+    r.upper = uh > 0 ? place(fillDoors(Math.max(0, r.upLen))) : []
     r.cabLen = r.lower.reduce((s, m) => s + m.w, 0)
   }
 

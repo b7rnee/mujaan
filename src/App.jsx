@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import {
   TYPES, DEFAULTS, LIMITS, SHAPES, UPPERS, BOARDS, COUNTERTOPS,
-  COUNTER_COLORS, BACKSPLASHES, HARDWARE, DOORS, TV_LAYOUTS, byId, validColor,
+  COUNTER_COLORS, BACKSPLASHES, DOORS, TV_LAYOUTS, byId, validColor,
 } from './options.js'
 import { calcPrice, formatMnt } from './pricing.js'
 import { getSteps } from './steps.jsx'
@@ -11,7 +11,7 @@ const Scene = lazy(() => import('./three/Scene.jsx'))
 
 const ENUMS = {
   shape: SHAPES, uppers: UPPERS, facade: BOARDS, upperFacade: BOARDS, countertop: COUNTERTOPS,
-  counterColor: COUNTER_COLORS, backsplash: BACKSPLASHES, hardware: HARDWARE, doors: DOORS, layout: TV_LAYOUTS,
+  counterColor: COUNTER_COLORS, backsplash: BACKSPLASHES, doors: DOORS, layout: TV_LAYOUTS,
 }
 
 // Холбоосоор ирсэн тохиргоог шалгаж, буруу утгыг анхны утгаар солино

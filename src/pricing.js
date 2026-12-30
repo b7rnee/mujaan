@@ -1,6 +1,6 @@
 import { PRICES } from './prices.js'
 import { boardOf } from './options.js'
-import { kitchenLayout, kitchenQuantities, SPECIAL } from './layout/kitchen.js'
+import { kitchenLayout, kitchenQuantities } from './layout/kitchen.js'
 import { closetQuantities, tvQuantities } from './layout/cabinet.js'
 
 const roundTo = (n, step) => Math.round(n / step) * step
@@ -60,13 +60,12 @@ function boardItems(q, cfg, P, pick, fronts) {
   }
 }
 
-function hardwareItem(q, cfg, P) {
-  const i = cfg.hardware === 'premium' ? 1 : 0
+function hardwareItem(q, P) {
   const H = P.hardware
   return {
     id: 'hardware',
     label: 'Эд анги (нугас, бариул, хөл, зам)',
-    amount: q.hingedDoors * H.perDoor[i] + q.drawers * H.perDrawer[i] + q.slidingDoors * H.perSlidingDoor[i],
+    amount: q.hingedDoors * H.perDoor + q.drawers * H.perDrawer + q.slidingDoors * H.perSlidingDoor,
   }
 }
 
@@ -78,7 +77,7 @@ function kitchenItems(cfg, P, pick) {
     { part: 'lower', board: cfg.facade, color: cfg.facadeColor, area: k.lowerFront },
     { part: 'upper', board: cfg.upperFacade ?? cfg.facade, color: cfg.upperColor, area: k.upperFront },
   ])
-  const assemblyM = (wallsCm(cfg) / 100 - (cfg.fridge ? SPECIAL : 0)) + (layout.island ? layout.island.len : 0)
+  const assemblyM = wallsCm(cfg) / 100 + (layout.island ? layout.island.len : 0)
   return {
     labour: [
       { id: 'cut', label: `Зүсвэр, ирмэг наалт (${boards.cutSheets} хавтан)`, amount: boards.cutSheets * P.cutPerSheet },
@@ -86,7 +85,7 @@ function kitchenItems(cfg, P, pick) {
     ],
     items: [
       ...boards.items,
-      hardwareItem({ hingedDoors: k.doors, drawers: k.drawers, slidingDoors: 0 }, cfg, P),
+      hardwareItem({ hingedDoors: k.doors, drawers: k.drawers, slidingDoors: 0 }, P),
       { id: 'countertop', label: 'Тавцан', amount: k.countertop * pick(P.countertopPerM[cfg.countertop]) },
       { id: 'backsplash', label: 'Хормогч', amount: k.cabLen * pick(P.backsplashPerM[cfg.backsplash]) },
       {
@@ -108,11 +107,10 @@ function cabinetItems(type, cfg, P, pick) {
     ],
     items: [
       ...boards.items,
-      hardwareItem(q, cfg, P),
+      hardwareItem(q, P),
       { id: 'mirror', label: 'Толь', amount: q.mirror * pick(P.mirrorPerM2) },
       { id: 'panel', label: 'Модон рейк хавтан', amount: (q.panel ?? 0) * pick(P.slatPanelPerM2) },
       { id: 'bench', label: 'Суудлын дэр', amount: type === 'hallway' && cfg.bench ? pick(P.bench) : 0 },
-      { id: 'led', label: 'LED гэрэл', amount: q.ledLen * pick(P.ledPerM) },
     ],
   }
 }

@@ -1,6 +1,6 @@
-import { Box, Front, Handle, LedStrip, T, lookOf, lookOfHex } from './parts.jsx'
+import { Box, Front, Handle, T, lookOf, lookOfHex } from './parts.jsx'
 import { boardOf, byId, COUNTERTOPS, COUNTER_COLORS } from '../options.js'
-import { kitchenLayout, D, PL, BODY, LOW, UP_Y, UP_D, SPECIAL } from '../layout/kitchen.js'
+import { kitchenLayout, D, PL, BODY, LOW, UP_Y, UP_D } from '../layout/kitchen.js'
 
 const BACKSPLASH = {
   ldsp: { r: 0.5 },
@@ -73,19 +73,11 @@ function LowerRun({ run, look, top }) {
           </group>
         )
       })}
-      {run.fridge != null && (
-        <group>
-          <Box p={[run.fridge + SPECIAL / 2, 0.95, D / 2]} s={[SPECIAL - 0.02, 1.9, D - 0.02]} c="#e6e7e6" r={0.25} m={0.4} />
-          <Box p={[run.fridge + SPECIAL / 2, 1.28, D - 0.005]} s={[SPECIAL - 0.03, 0.004, 0.01]} c="#9a9c9c" r={0.4} />
-          <Handle vertical len={0.35} p={[run.fridge + 0.06, 1.0, D + 0.01]} />
-          <Handle vertical len={0.2} p={[run.fridge + 0.06, 1.5, D + 0.01]} />
-        </group>
-      )}
     </group>
   )
 }
 
-function UpperRun({ run, look, uh, led }) {
+function UpperRun({ run, look, uh }) {
   if (!run.upper.length) return null
   const len = run.upper.reduce((s, m) => s + m.w, 0)
   return (
@@ -98,7 +90,6 @@ function UpperRun({ run, look, uh, led }) {
           <Front key={i} x0={m.x0} y0={UP_Y} w={m.w} h={uh} z={UP_D} look={look} handle="bottom" />
         ),
       )}
-      {led && <LedStrip len={len} y={UP_Y - 0.008} z={UP_D - 0.06} glow={{ wallZ: 0.012, drop: UP_Y - LOW - 0.04 }} />}
     </group>
   )
 }
@@ -108,8 +99,7 @@ function Backsplash({ run, kind, top, hasUppers }) {
   if (!spec) return null
   const y0 = LOW + top.ct
   const h = (hasUppers ? UP_Y : LOW + 0.6) - y0
-  const [from, to0] = run.bs
-  const to = run.fridge != null ? to0 - SPECIAL : to0
+  const [from, to] = run.bs
   const len = to - from
   if (len <= 0) return null
   const look = spec.c ? { c: spec.c, r: spec.r, m: spec.m ?? 0 } : top.look
@@ -148,7 +138,7 @@ export function Kitchen3D({ cfg }) {
       {layout.runs.map((run) => (
         <group key={run.key}>
           <LowerRun run={run} look={lower} top={top} />
-          <UpperRun run={run} look={upper} uh={layout.upperH} led={cfg.extras.led} />
+          <UpperRun run={run} look={upper} uh={layout.upperH} />
           <Backsplash run={run} kind={cfg.backsplash} top={top} hasUppers={layout.upperH > 0} />
         </group>
       ))}
@@ -159,20 +149,24 @@ export function Kitchen3D({ cfg }) {
 
 export function kitchenScene(cfg) {
   const l = kitchenLayout(cfg)
-  // Шошгыг доод шүүгээний нүүрэн дээр: тухайн хананы голд
-  const f = D + 0.05
-  const y = PL + BODY / 2
-  const labels = [{ pos: [(cfg.shape === 'I' ? 0 : D) / 2 + l.A / 2, y, f], text: `${cfg.A} см`, tag: 'А' }]
-  if (cfg.shape !== 'I') labels.push({ pos: [f, y, (l.B + D) / 2], text: `${cfg.B} см`, tag: 'Б' })
-  if (cfg.shape === 'U') labels.push({ pos: [l.A - f, y, (l.C + D) / 2], text: `${cfg.C} см`, tag: 'В' })
-  if (l.island) labels.push({ pos: [l.A / 2, 1.1, l.island.z], text: `${Math.round(l.island.len * 100)} см`, tag: 'Арал' })
+  const top = l.upperH > 0 ? UP_Y + l.upperH : LOW + 0.05
+  // Хэмжээсийн шугам шүүгээний гадна талд: хана бүрийн дээгүүр, арлын өмнө шалан дээр
+  const y = top + 0.16
+  const up = [0, 0.08, 0]
+  const dims = [{ tag: 'А', text: `${cfg.A} см`, from: [0, y, 0.04], to: [l.A, y, 0.04], tick: up }]
+  if (cfg.shape !== 'I') dims.push({ tag: 'Б', text: `${cfg.B} см`, from: [0.04, y, 0], to: [0.04, y, l.B], tick: up })
+  if (cfg.shape === 'U') dims.push({ tag: 'В', text: `${cfg.C} см`, from: [l.A - 0.04, y, 0], to: [l.A - 0.04, y, l.C], tick: up })
+  if (l.island) {
+    const x0 = l.A / 2 - l.island.len / 2
+    const z = l.island.z + 0.62
+    dims.push({ tag: 'Арал', text: `${Math.round(l.island.len * 100)} см`, from: [x0, 0.02, z], to: [x0 + l.island.len, 0.02, z], tick: [0, 0, 0.08] })
+  }
   return {
     minX: 0,
     maxX: l.A,
     maxZ: l.depth,
-    height: l.upperH > 0 ? UP_Y + l.upperH : 1.6,
+    height: top + 0.25,
     ceiling: l.ceiling,
-    walls: { left: cfg.shape !== 'I', right: cfg.shape === 'U' },
-    labels,
+    dims,
   }
 }

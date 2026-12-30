@@ -41,7 +41,6 @@ export function closetQuantities(cfg, type) {
     drawers: cfg.drawers,
     mirror,
     assemblyArea: W * H,
-    ledLen: cfg.led ? bodyW : 0,
   }
 }
 
@@ -85,7 +84,6 @@ export function tvQuantities(cfg) {
     drawers: cfg.drawers * 2, // нэг шургуулгат модульд 2 шургуулга
     mirror: 0,
     assemblyArea: front,
-    ledLen: cfg.led ? midW : 0,
     panel: cfg.panel ? midW * l.panelH : 0,
   }
 }
