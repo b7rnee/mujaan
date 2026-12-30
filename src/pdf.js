@@ -84,7 +84,7 @@ function footer(x, n, total) {
   x.fillStyle = C.dust
   x.font = `500 20px ${SANS}`
   x.textAlign = 'left'
-  x.fillText('mujaan.vercel.app · Тавилга хэд вэ?', M, H - 56)
+  x.fillText('mujaan.hoola.mn · Тавилга хэд вэ?', M, H - 56)
   x.textAlign = 'right'
   x.fillText(`${n} / ${total}`, W - M, H - 56)
   x.textAlign = 'left'

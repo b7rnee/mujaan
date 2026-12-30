@@ -24,7 +24,7 @@ export function Shell({ header, scene, sceneTools, panel, actionBar, toast, scro
     <>
       {scene}
       <span className="pointer-events-none absolute bottom-3 left-3.5 select-none font-display text-[11px] font-bold text-ink/25 lg:bottom-5 lg:left-5 lg:text-[13px]">
-        mujaan.vercel.app
+        mujaan.hoola.mn
       </span>
       <div className="absolute bottom-2.5 right-2.5 flex gap-1.5 lg:bottom-5 lg:right-5">{sceneTools}</div>
     </>
