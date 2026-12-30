@@ -75,7 +75,9 @@ h2{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .incl li{padding-left:6mm;position:relative}
 .incl li::before{content:"✓";position:absolute;left:0;font-weight:800;color:var(--ink)}
 .incl b{color:var(--ink)}
-.tier .pick{align-self:flex-start;margin-top:4mm;font-size:10px;font-weight:800;letter-spacing:1px;padding:1.5mm 3mm;border-radius:99px;background:#fff;color:var(--ink)}
+.tier .per{min-height:9mm}
+.tier.main ul{margin-bottom:4mm}
+.tier .pick{align-self:flex-start;margin-top:auto;font-size:10px;font-weight:800;letter-spacing:1px;padding:1.5mm 3mm;border-radius:99px;background:#fff;color:var(--ink)}
 .tnote{font-size:11px;color:var(--muted);margin-top:4mm;line-height:1.5}
 .start{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:4mm}
 .start div{border-top:2px solid var(--ink);padding-top:3mm;font-size:11.5px;line-height:1.5;color:var(--muted)}
@@ -149,20 +151,30 @@ h2{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
     <h2 style="margin-top:3mm">Хугацаагаа сонгоход л болно</h2>
 
     <div class="tiers">
-      <div class="tier"><div class="tn">1 сар</div><div class="tp">300,000₮</div><div class="per">сард 300,000₮</div></div>
-      <div class="tier main"><div class="tn">3 сар</div><div class="tp">800,000₮</div><div class="per">сард ~267,000₮ · 100,000₮ хэмнэнэ</div><span class="pick">САНАЛ БОЛГОХ</span></div>
-      <div class="tier"><div class="tn">6 сар</div><div class="tp">1,500,000₮</div><div class="per">сард 250,000₮ · 300,000₮ хэмнэнэ</div></div>
+      <div class="tier"><div class="tn">1 сар</div><div class="tp">300,000₮</div><div class="per">сард 300,000₮</div>
+        <ul>
+          <li>Нүүр хуудас, үнийн хуудсанд баннер</li>
+          <li>Нэр, утас, хаяг: холбоо барих мэдээлэл</li>
+          <li>Үнийн санал дээр «Хамтран ажиллагч» гэж хэрэглэгчид шууд санал болгоно</li>
+        </ul>
+      </div>
+      <div class="tier main"><div class="tn">3 сар</div><div class="tp">800,000₮</div><div class="per">сард ~267,000₮ · 100,000₮ хэмнэнэ</div>
+        <ul>
+          <li>Нүүр хуудас, үнийн хуудсанд баннер</li>
+          <li>Нэр, утас, хаяг: холбоо барих мэдээлэл</li>
+          <li>Үнийн санал дээр «Хамтран ажиллагч» гэж хэрэглэгчид шууд санал болгоно</li>
+        </ul>
+        <span class="pick">САНАЛ БОЛГОХ</span>
+      </div>
+      <div class="tier"><div class="tn">6 сар</div><div class="tp">1,500,000₮</div><div class="per">сард 250,000₮ · 300,000₮ хэмнэнэ</div>
+        <ul>
+          <li>Нүүр хуудас, үнийн хуудсанд баннер</li>
+          <li>Нэр, утас, хаяг: холбоо барих мэдээлэл</li>
+          <li>Үнийн санал дээр «Хамтран ажиллагч» гэж хэрэглэгчид шууд санал болгоно</li>
+        </ul>
+      </div>
     </div>
-
-    <div class="incl">
-      <div class="eyebrow">Бүх багцад ижил</div>
-      <ul>
-        <li><b>Баннер</b> нүүр хуудас, үнийн хуудсанд</li>
-        <li><b>Холбоо барих мэдээлэл</b> нэр, утас, хаяг</li>
-        <li><b>Хамтран ажиллагч</b> үнийн санал дээр хэрэглэгчид шууд санал болгоно</li>
-      </ul>
-    </div>
-    <p class="tnote">Үнэд НӨАТ ороогүй.</p>
+    <p class="tnote">Үнэд НӨАТ ороогүй. Бүх багцад үйлчилгээ ижил, зөвхөн хугацаа, үнэ нь ялгаатай.</p>
 
     <div class="eyebrow" style="margin-top:10mm">Яаж эхлэх вэ</div>
     <div class="start">

@@ -46,7 +46,11 @@ async function pickStep(page, index) {
 
 // Том дэлгэцийн нүүрний 3D
 // «эргүүлж үзээрэй» шошгыг нууж, зөвхөн 3D хайрцгийг авна
+// Нүүрэнд L хэлбэрийн жишээг сонгоно (HERO_PRESET = чипийн нэр)
+const HERO_PRESET = process.env.HERO_PRESET || 'Ногоон матт'
 const desk = await open({ width: 1280, height: 800, deviceScaleFactor: 2 })
+await clickText(desk, HERO_PRESET)
+await wait(1500)
 const hero = await desk.evaluateHandle(() => {
   const badge = [...document.querySelectorAll('span')].find((s) => s.textContent.includes('эргүүлж үзээрэй'))
   badge.style.display = 'none'
