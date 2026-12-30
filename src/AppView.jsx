@@ -1,25 +1,43 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { TypeIcon } from './components/icons.jsx'
 import { Sheet } from './components/sheet.jsx'
 import { formatMnt } from './pricing.js'
 
-// Апп шиг бүтэц: дэлгэц бүтэн өндөр, зөвхөн самбар гүйлгэгдэнэ.
-// Утас: толгой (үнэ + төрөл) → 3D → самбар → доод товч. Компьютер: 3D зүүн, бусад нь баруун баганад.
+const DESKTOP = '(min-width: 1024px)'
+function useIsDesktop() {
+  const [desktop, setDesktop] = useState(() => matchMedia(DESKTOP).matches)
+  useEffect(() => {
+    const mq = matchMedia(DESKTOP)
+    const onChange = () => setDesktop(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return desktop
+}
+
+// Утас: толгой ба доод товч тогтмол, 3D болон алхмын мэдээлэл ХАМТ гүйлгэгдэнэ
+// (дээш гүйлгэхэд 3D гарч, мэдээлэл бүтэн дэлгэцээр харагдана).
+// Компьютер: 3D зүүн баганад тогтмол, бусад нь баруун баганад. 3D-г нэг л газар зурна.
 export function Shell({ header, scene, sceneTools, panel, actionBar, toast, scrollRef }) {
+  const desktop = useIsDesktop()
+  const stage = (
+    <>
+      {scene}
+      <span className="pointer-events-none absolute bottom-3 left-3.5 select-none font-display text-[11px] font-bold text-ink/25 lg:bottom-5 lg:left-5 lg:text-[13px]">
+        mujaan.vercel.app
+      </span>
+      <div className="absolute bottom-2.5 right-2.5 flex gap-1.5 lg:bottom-5 lg:right-5">{sceneTools}</div>
+    </>
+  )
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-stone lg:grid lg:grid-cols-[1fr_440px] lg:grid-rows-[auto_1fr]">
       <div className="shrink-0 lg:col-start-2 lg:row-start-1 lg:border-l lg:border-rule">{header}</div>
 
-      <div className="relative h-[46dvh] shrink-0 overflow-hidden bg-[#e2e7e4] max-lg:mx-2 max-lg:rounded-2xl lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:h-full">
-        {scene}
-        <span className="pointer-events-none absolute bottom-3 left-3.5 select-none font-display text-[11px] font-bold text-ink/25 lg:bottom-5 lg:left-5 lg:text-[13px]">
-          mujaan.vercel.app
-        </span>
-        <div className="absolute bottom-2.5 right-2.5 flex gap-1.5 lg:bottom-5 lg:right-5">{sceneTools}</div>
-      </div>
+      {desktop && <div className="relative col-start-1 row-span-2 row-start-1 h-full overflow-hidden bg-[#e2e7e4]">{stage}</div>}
 
       <aside className="flex min-h-0 flex-1 flex-col lg:col-start-2 lg:row-start-2 lg:border-l lg:border-rule">
         <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {!desktop && <div className="scene-touch relative mx-2 h-[44dvh] overflow-hidden rounded-2xl bg-[#e2e7e4]">{stage}</div>}
           {panel}
         </div>
         {actionBar}

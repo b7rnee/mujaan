@@ -70,3 +70,10 @@ input[type=number] { -moz-appearance: textfield; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Утсанд 3D гүйлгэгддэг хэсгийн дотор байдаг: босоо чирэлт хуудсыг гүйлгэж, хэвтээ чирэлт загварыг эргүүлнэ.
+   (three.js/r3f inline-аар touch-action: none тавьдаг тул !important-аар дарна) */
+.scene-touch,
+.scene-touch * {
+  touch-action: pan-y !important;
+}

@@ -87,7 +87,7 @@ function kitchenItems(cfg, P, pick) {
       ...boards.items,
       hardwareItem({ hingedDoors: k.doors, drawers: k.drawers, slidingDoors: 0 }, P),
       { id: 'countertop', label: 'Тавцан', amount: k.countertop * pick(P.countertopPerM[cfg.countertop]) },
-      { id: 'backsplash', label: 'Хормогч', amount: k.cabLen * pick(P.backsplashPerM[cfg.backsplash]) },
+      { id: 'backsplash', label: 'Хормогч', amount: k.cabLen * pick(P.backsplashPerM[cfg.backsplash] ?? [0, 0]) },
       {
         id: 'extras',
         label: 'Угаалтуур, нэмэлт',

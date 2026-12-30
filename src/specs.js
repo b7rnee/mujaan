@@ -1,7 +1,7 @@
 // PDF-ийн «Хэмжээ, материал» жагсаалт: [нэр, утга]
 import {
   SHAPES, UPPERS, COUNTERTOPS, COUNTER_COLORS, BACKSPLASHES, KITCHEN_EXTRAS, DOORS, TV_LAYOUTS,
-  boardOf, byId, colorOf,
+  boardOf, byId, colorOf, backsplashColors,
 } from './options.js'
 
 const board = (b, c) => `${boardOf(b).label} · ${colorOf(c).label}`
@@ -23,7 +23,7 @@ export function describe(type, cfg) {
     if (cfg.uppers !== 'none') rows.push(['Дээд шүүгээний хавтан', board(cfg.upperFacade, cfg.upperColor)])
     rows.push(
       ['Тавцан', `${byId(COUNTERTOPS, cfg.countertop).label} · ${byId(COUNTER_COLORS, cfg.counterColor).label}`],
-      ['Хормогч', byId(BACKSPLASHES, cfg.backsplash).label],
+      ['Хормогч', `${byId(BACKSPLASHES, cfg.backsplash).label} · ${byId(backsplashColors(cfg.backsplash), cfg.backsplashColor).label}`],
       ['ТЭК ширээ', cfg.island ? `${cfg.islandLen} см` : 'Үгүй'],
       ['Тоноглол', extras.length ? extras.join(', ') : 'Үгүй'],
     )

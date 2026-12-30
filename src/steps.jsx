@@ -6,7 +6,7 @@ import { AccessoryArt } from './components/accessories.jsx'
 import { PRICES } from './prices.js'
 import { formatMnt } from './pricing.js'
 import {
-  SHAPES, UPPERS, BOARDS, COUNTERTOPS, COUNTER_COLORS, BACKSPLASHES,
+  SHAPES, UPPERS, BOARDS, COUNTERTOPS, COUNTER_COLORS, BACKSPLASHES, backsplashColors, validBacksplashColor,
   KITCHEN_EXTRAS, DOORS, TV_LAYOUTS, LIMITS, boardOf, byId, colorOf, colorOptions, validColor,
 } from './options.js'
 
@@ -28,6 +28,7 @@ function StylePanel({ type, cfg, set }) {
   const part = parts.find((p) => p.key === sheet)
   const ctop = byId(COUNTERTOPS, cfg.countertop)
   const ccol = byId(COUNTER_COLORS, cfg.counterColor)
+  const bcol = kitchen ? byId(backsplashColors(cfg.backsplash), cfg.backsplashColor) : null
   return (
     <>
       <Section title="Өнгө, материал" hint="Дарж сонгоно">
@@ -39,7 +40,7 @@ function StylePanel({ type, cfg, set }) {
           {kitchen && (
             <>
               <PickRow label="Тавцан" value={`${ctop.label} · ${ccol.label}`} swatch={ccol} onClick={() => setSheet('countertop')} />
-              <PickRow label="Хормогч" value={byId(BACKSPLASHES, cfg.backsplash).label} onClick={() => setSheet('backsplash')} />
+              <PickRow label="Хормогч" value={`${byId(BACKSPLASHES, cfg.backsplash).label} · ${bcol.label}`} swatch={bcol} onClick={() => setSheet('backsplash')} />
             </>
           )}
         </div>
@@ -86,15 +87,25 @@ function StylePanel({ type, cfg, set }) {
         </div>
       </Sheet>
       <Sheet open={sheet === 'backsplash'} title="Хормогч (фартук)" onClose={close}>
-        <p className="mb-3 text-[15px] text-dust">Тавцан ба дээд шүүгээний хоорондох хана</p>
-        <OptionChips
-          options={BACKSPLASHES}
-          value={cfg.backsplash}
-          onChange={(v) => {
-            set({ backsplash: v })
-            close()
-          }}
-        />
+        <div className="space-y-5">
+          <Section title="Төрөл" hint="Тавцан ба дээд шүүгээний хоорондох хана">
+            <OptionChips
+              options={BACKSPLASHES}
+              value={cfg.backsplash}
+              onChange={(v) => set({ backsplash: v, backsplashColor: validBacksplashColor(v, cfg.backsplashColor) })}
+            />
+          </Section>
+          <Section title="Өнгө">
+            <ColorGrid
+              options={backsplashColors(cfg.backsplash)}
+              value={cfg.backsplashColor}
+              onPick={(c) => {
+                set({ backsplashColor: c })
+                close()
+              }}
+            />
+          </Section>
+        </div>
       </Sheet>
     </>
   )

@@ -50,25 +50,61 @@ export function concreteTexture(hex) {
   }, { repeat: true })
 }
 
-// Гантиг: цайвар суурь, зөөлөн саарал судал
-export function marbleTexture(hex) {
-  return make(`marble${hex}`, 1024, 512, (g, w, h) => {
+// Гантиг: суурь өнгө + тод судал (бүдэг өргөн судал, дээр нь нарийн хурц судал, салаа)
+export function marbleTexture(hex, vein = '#8f8a80') {
+  return make(`marble${hex}${vein}`, 1024, 512, (g, w, h) => {
+    const base = new THREE.Color(hex)
     g.fillStyle = hex
     g.fillRect(0, 0, w, h)
     const rnd = seeded(31)
-    for (let v = 0; v < 9; v++) {
-      g.strokeStyle = `rgba(120,118,112,${0.12 + rnd() * 0.22})`
-      g.lineWidth = 0.6 + rnd() * 2.2
+    // суурийн зөөлөн толбо
+    for (let i = 0; i < 18; i++) {
+      g.fillStyle = `#${base.clone().offsetHSL(0, 0, (rnd() - 0.5) * 0.05).getHexString()}`
+      g.globalAlpha = 0.35
       g.beginPath()
-      let x = rnd() * w
-      let y = 0
-      g.moveTo(x, y)
-      while (y < h) {
-        x += (rnd() - 0.5) * 60
-        y += 20 + rnd() * 30
-        g.lineTo(x, y)
+      g.ellipse(rnd() * w, rnd() * h, 60 + rnd() * 160, 30 + rnd() * 90, rnd() * 3, 0, Math.PI * 2)
+      g.fill()
+    }
+    g.globalAlpha = 1
+    const veinPath = (x0, y0, steps, spread) => {
+      const pts = [[x0, y0]]
+      let x = x0
+      let y = y0
+      for (let i = 0; i < steps; i++) {
+        x += 18 + rnd() * 40
+        y += (rnd() - 0.5) * spread
+        pts.push([x, y])
+      }
+      return pts
+    }
+    const stroke = (pts, width, alpha, blur) => {
+      g.save()
+      g.strokeStyle = vein
+      g.globalAlpha = alpha
+      g.lineWidth = width
+      g.shadowColor = vein
+      g.shadowBlur = blur
+      g.lineJoin = 'round'
+      g.beginPath()
+      g.moveTo(pts[0][0], pts[0][1])
+      for (let i = 1; i < pts.length - 1; i++) {
+        const [x1, y1] = pts[i]
+        const [x2, y2] = pts[i + 1]
+        g.quadraticCurveTo(x1, y1, (x1 + x2) / 2, (y1 + y2) / 2)
       }
       g.stroke()
+      g.restore()
+    }
+    // гол судлууд диагоналиар, мөн салаанууд
+    for (let v = 0; v < 6; v++) {
+      const pts = veinPath(-40, rnd() * h, 34, 46)
+      stroke(pts, 6 + rnd() * 8, 0.12, 14) // бүдэг өргөн
+      stroke(pts, 0.8 + rnd() * 1.6, 0.55 + rnd() * 0.3, 1) // нарийн хурц
+      for (let b = 0; b < 3; b++) {
+        const start = pts[4 + Math.floor(rnd() * (pts.length - 8))]
+        const branch = veinPath(start[0], start[1], 6 + Math.floor(rnd() * 6), 60)
+        stroke(branch, 0.6 + rnd(), 0.35 + rnd() * 0.3, 1)
+      }
     }
   }, { repeat: true })
 }

@@ -30,6 +30,29 @@ export const COLORS = {
   anthracite: { label: 'Антрацит', hex: '#45484b' },
   naturalOak: { label: 'Царс натурал', hex: '#b88a5a', wood: true },
   walnut: { label: 'Хушга', hex: '#6b4a34', wood: true },
+  // ДСП-ийн нэмэлт декорууд
+  anthraciteDsp: { label: 'Антрацит', hex: '#4a4d50' },
+  beige: { label: 'Шаргал', hex: '#ddd0bb' },
+  sonoma: { label: 'Сонома царс', hex: '#cfae80', wood: true },
+  milkOak: { label: 'Сүүн царс', hex: '#e2d3bb', wood: true },
+  ash: { label: 'Үнсэн мод', hex: '#b9aa95', wood: true },
+  wenge: { label: 'Венге', hex: '#3e2c22', wood: true },
+  // МДФ матт нэмэлт
+  terracotta: { label: 'Тоосгон', hex: '#b5694c' },
+  olive: { label: 'Чидун', hex: '#7d7a55' },
+  sand: { label: 'Элсэн', hex: '#d3bf9e' },
+  powderBlue: { label: 'Цэнхэр', hex: '#9db1c2' },
+  mocha: { label: 'Мокко', hex: '#6f5547' },
+  blackMatt: { label: 'Хар', hex: '#2b2c2e' },
+  // МДФ гялгар нэмэлт
+  creamGloss: { label: 'Цөцгий', hex: '#efe6d3' },
+  blueGloss: { label: 'Хөх', hex: '#2f4766' },
+  blackGloss: { label: 'Хар', hex: '#1d1e20' },
+  // Евро нэмэлт
+  halifax: { label: 'Халифакс царс', hex: '#a47c55', wood: true },
+  elm: { label: 'Хайлаас', hex: '#8c6a4f', wood: true },
+  stoneGrey: { label: 'Чулуун саарал', hex: '#8d8c87' },
+  pearl: { label: 'Сувдан', hex: '#ece8e0' },
 }
 export const colorOf = (id) => COLORS[id] ?? COLORS.white
 export const colorOptions = (ids) => ids.map((id) => ({ id, ...COLORS[id] }))
@@ -38,19 +61,19 @@ export const colorOptions = (ids) => ids.map((id) => ({ id, ...COLORS[id] }))
 export const BOARDS = [
   {
     id: 'ru_dsp', label: 'ДСП', hint: '1 хавтан ≈ 150–180 мянга', tier: 1, rough: 0.6,
-    colors: ['white', 'grey', 'oak', 'seaside', 'darkwood', 'concrete'],
+    colors: ['white', 'beige', 'grey', 'anthraciteDsp', 'concrete', 'milkOak', 'sonoma', 'oak', 'seaside', 'ash', 'darkwood', 'wenge'],
   },
   {
     id: 'hansol', label: 'МДФ матт', hint: 'Гөлгөр, гялалзахгүй гадаргуу', tier: 2, rough: 0.4,
-    colors: ['whiteMatt', 'cream', 'greyMatt', 'sage', 'navy', 'graphite'],
+    colors: ['whiteMatt', 'cream', 'sand', 'greyMatt', 'sage', 'olive', 'powderBlue', 'navy', 'terracotta', 'mocha', 'graphite', 'blackMatt'],
   },
   {
     id: 'mdf_gloss', label: 'МДФ гялгар', hint: 'Гялалзсан, толин гадаргуу', tier: 3, rough: 0.07,
-    colors: ['whiteGloss', 'beigeGloss', 'greyGloss', 'sageGloss', 'graphiteGloss', 'wineGloss'],
+    colors: ['whiteGloss', 'creamGloss', 'beigeGloss', 'greyGloss', 'sageGloss', 'blueGloss', 'wineGloss', 'graphiteGloss', 'blackGloss'],
   },
   {
     id: 'euro', label: 'Евро хавтан', hint: '1 хавтан ≈ 290–400 мянга', tier: 3, rough: 0.45,
-    colors: ['white', 'cashmere', 'anthracite', 'naturalOak', 'walnut', 'darkwood'],
+    colors: ['white', 'pearl', 'cashmere', 'stoneGrey', 'anthracite', 'naturalOak', 'halifax', 'elm', 'walnut', 'darkwood'],
   },
 ]
 export const boardOf = (id) => BOARDS.find((b) => b.id === id) ?? BOARDS[0]
@@ -78,19 +101,44 @@ export const COUNTERTOPS = [
   { id: 'quartz', label: 'Кварц чулуу', hint: 'Хамгийн бат, халуунд тэсвэртэй', tier: 3, thick: 0.02, rough: 0.12 },
 ]
 
+// Тавцан, чулуун хормогчийн гадаргуу: vein = гантигийн судлын өнгө
 export const COUNTER_COLORS = [
-  { id: 'white', label: 'Цагаан гантиг', hex: '#efede8', surface: 'marble' },
+  { id: 'white', label: 'Цагаан гантиг', hex: '#efede8', surface: 'marble', vein: '#8f8a80' },
+  { id: 'greyMarble', label: 'Саарал гантиг', hex: '#8f908d', surface: 'marble', vein: '#ecebe6' },
+  { id: 'blackMarble', label: 'Хар гантиг', hex: '#232427', surface: 'marble', vein: '#d8d4cb' },
+  { id: 'travertine', label: 'Травертин', hex: '#d9c9ad', surface: 'marble', vein: '#a8906b' },
   { id: 'concrete', label: 'Бетон', hex: '#9c9a95', surface: 'concrete' },
   { id: 'black', label: 'Хар боржин', hex: '#2a2b2e', surface: 'granite' },
-  { id: 'oak', label: 'Модон', hex: '#ad8053', wood: true },
+  { id: 'oak', label: 'Царс', hex: '#ad8053', wood: true },
+  { id: 'walnutTop', label: 'Хушга', hex: '#6b4a34', wood: true },
 ]
 
+
 export const BACKSPLASHES = [
-  { id: 'none', label: 'Байхгүй', hint: 'Ханаа будна' },
-  { id: 'ldsp', label: 'ДСП хавтан', hint: 'Тавцантай ижил' },
-  { id: 'tile', label: 'Плита', hint: 'Сонгодог' },
-  { id: 'glass', label: 'Хатуу шил', hint: 'Гялалзсан' },
+  { id: 'ldsp', label: 'ДСП хавтан', hint: 'Хямд, модон өнгө сайхан', tier: 1 },
+  { id: 'tile', label: 'Плита', hint: 'Сонгодог, угаахад амар', tier: 2 },
+  { id: 'stone', label: 'Чулуу', hint: 'Судалтай гантиг, бетон', tier: 3 },
 ]
+
+export const TILE_COLORS = [
+  { id: 'tileWhite', label: 'Цагаан', hex: '#f1ede6' },
+  { id: 'tileBeige', label: 'Шаргал', hex: '#e3d5bf' },
+  { id: 'tileGrey', label: 'Саарал', hex: '#c6c8c5' },
+  { id: 'tileSage', label: 'Ногоон', hex: '#b5c1ab' },
+  { id: 'tileBlue', label: 'Цэнхэр', hex: '#a3b6c6' },
+  { id: 'tileBlack', label: 'Хар', hex: '#3b3d40' },
+]
+
+// Хормогчийн төрөл бүрийн өнгөнүүд
+export function backsplashColors(kind) {
+  if (kind === 'tile') return TILE_COLORS
+  if (kind === 'stone') return COUNTER_COLORS.filter((c) => c.surface)
+  return colorOptions(['white', 'beige', 'concrete', 'milkOak', 'sonoma', 'oak', 'seaside', 'ash', 'walnut', 'wenge'])
+}
+export const validBacksplashColor = (kind, id) => {
+  const list = backsplashColors(kind)
+  return list.some((c) => c.id === id) ? id : list[0].id
+}
 
 // Гал тогооны ухаалаг тоноглол: icon нь components/accessories.jsx дахь зураг
 export const KITCHEN_EXTRAS = [
@@ -131,7 +179,7 @@ export const DEFAULTS = {
     ...COMMON,
     shape: 'L', A: 300, B: 200, C: 200, H: 270, island: false, islandLen: 160,
     uppers: 'tall', facade: 'ru_dsp', facadeColor: 'white', upperFacade: 'ru_dsp', upperColor: 'white',
-    countertop: 'ldsp', counterColor: 'concrete', backsplash: 'none',
+    countertop: 'ldsp', counterColor: 'concrete', backsplash: 'ldsp', backsplashColor: 'oak',
     extras: { sink: true, trash: false, dryer: false, cutlery: false, lift: false, corner: false, led: false },
   },
   wardrobe: {

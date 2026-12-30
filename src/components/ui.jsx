@@ -81,6 +81,11 @@ export function Choice({ options, value, onChange, cols = 2, icon }) {
 }
 
 export function swatchBackground(o) {
+  // Гантиг: судалтай, бетон/боржин: ширхэгтэй
+  if (o.surface === 'marble')
+    return `linear-gradient(118deg, transparent 38%, ${o.vein} 39.5%, transparent 41%), linear-gradient(160deg, transparent 62%, ${o.vein} 63%, transparent 64%), ${o.hex}`
+  if (o.surface === 'granite' || o.surface === 'concrete')
+    return `radial-gradient(circle at 30% 40%, rgb(255 255 255 / .3) 0.5px, transparent 0.9px) 0 0 / 3px 3px, radial-gradient(circle at 70% 70%, rgb(0 0 0 / .3) 0.5px, transparent 0.9px) 0 0 / 4px 4px, ${o.hex}`
   return o.wood
     ? `repeating-linear-gradient(97deg, ${o.hex} 0 5px, color-mix(in srgb, ${o.hex} 80%, #000) 5px 6.5px, ${o.hex} 6.5px 11px)`
     : o.hex

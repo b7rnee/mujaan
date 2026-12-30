@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   TYPES, DEFAULTS, LIMITS, SHAPES, UPPERS, BOARDS, COUNTERTOPS,
-  COUNTER_COLORS, BACKSPLASHES, DOORS, TV_LAYOUTS, byId, validColor,
+  COUNTER_COLORS, BACKSPLASHES, DOORS, TV_LAYOUTS, byId, validColor, validBacksplashColor,
 } from './options.js'
 import { calcPrice, formatMnt } from './pricing.js'
 import { getSteps } from './steps.jsx'
@@ -38,6 +38,7 @@ function sanitize(type, raw) {
     if (!BOARDS.some((b) => b.id === raw.upperFacade)) out.upperFacade = out.facade
     out.upperColor = validColor(out.upperFacade, out.upperColor)
   }
+  if ('backsplashColor' in out) out.backsplashColor = validBacksplashColor(out.backsplash, out.backsplashColor)
   return out
 }
 

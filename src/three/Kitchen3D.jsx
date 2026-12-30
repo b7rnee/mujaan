@@ -1,13 +1,8 @@
 import { Box, Front, Handle, LedStrip, T, lookOf, lookOfHex } from './parts.jsx'
 import { concreteTexture, graniteTexture, marbleTexture, tileTexture, repeated } from './textures.js'
-import { boardOf, byId, COUNTERTOPS, COUNTER_COLORS } from '../options.js'
+import { boardOf, byId, COUNTERTOPS, COUNTER_COLORS, TILE_COLORS, backsplashColors } from '../options.js'
 import { kitchenLayout, D, PL, BODY, LOW, UP_Y, UP_D } from '../layout/kitchen.js'
 
-const BACKSPLASH = {
-  ldsp: { r: 0.5 },
-  tile: { c: '#f1ede6', r: 0.25 },
-  glass: { c: '#dfe8ea', r: 0.05, m: 0.2 },
-}
 const PLINTH = { c: '#3b3b3b', r: 0.8 }
 
 function Sink({ x0, w, ct }) {
@@ -96,20 +91,37 @@ function UpperRun({ run, look, uh, led }) {
   )
 }
 
-function Backsplash({ run, kind, top, hasUppers }) {
-  const spec = BACKSPLASH[kind]
-  if (!spec) return null
+// Хормогч: ДСП (модон/энгийн өнгө), плита (завсартай), чулуу (судалтай гантиг, бетон, боржин)
+function backsplashLook(kind, colorId, len, h) {
+  if (kind === 'tile') {
+    const c = backsplashColors('tile').find((t) => t.id === colorId) ?? TILE_COLORS[0]
+    return { c: '#ffffff', r: 0.25, map: repeated(tileTexture(c.hex), len / 0.6, h / 0.3) }
+  }
+  if (kind === 'stone') {
+    const s = COUNTER_COLORS.find((c) => c.id === colorId && c.surface) ?? COUNTER_COLORS[0]
+    return counterLook(s, 0.2)(len, h)
+  }
+  if (kind === 'ldsp') {
+    const look = lookOf(colorId, 0.55)
+    if (!look.map) return look
+    // Модон ДСП хормогч: судал хэвтээ, ~1.2 м тутам давтагдана (сунаж бүдгэрэхгүй)
+    const t = repeated(look.map, h / 0.5, len / 1.2).clone()
+    t.center.set(0.5, 0.5)
+    t.rotation = Math.PI / 2
+    t.needsUpdate = true
+    return { ...look, map: t }
+  }
+  return null
+}
+
+function Backsplash({ run, kind, colorId, top, hasUppers }) {
+  if (!['ldsp', 'tile', 'stone'].includes(kind)) return null
   const y0 = LOW + top.ct
   const h = (hasUppers ? UP_Y : LOW + 0.6) - y0
   const [from, to] = run.bs
   const len = to - from
   if (len <= 0) return null
-  const look =
-    kind === 'tile'
-      ? { c: '#ffffff', r: spec.r, map: repeated(tileTexture(spec.c), len / 0.6, h / 0.3) }
-      : spec.c
-        ? { c: spec.c, r: spec.r, m: spec.m ?? 0 }
-        : top.look(len, h)
+  const look = backsplashLook(kind, colorId, len, h)
   return (
     <group position={run.pos} rotation={[0, run.rot, 0]}>
       <Box p={[from + len / 2, y0 + h / 2, 0.004]} s={[len, h, 0.008]} look={look} cast={false} />
@@ -139,7 +151,7 @@ function counterLook(cc, rough) {
   return (w, d) => {
     const make = SURFACES[cc.surface]
     if (!make) return lookOfHex(cc.hex, rough, cc.wood)
-    return { c: '#ffffff', r: cc.surface === 'concrete' ? Math.max(rough, 0.6) : rough, map: repeated(make(cc.hex), w / 1.2, d / 0.6) }
+    return { c: '#ffffff', r: cc.surface === 'concrete' ? Math.max(rough, 0.6) : rough, map: repeated(make(cc.hex, cc.vein), w / 1.2, d / 0.6) }
   }
 }
 
@@ -156,7 +168,7 @@ export function Kitchen3D({ cfg }) {
         <group key={run.key}>
           <LowerRun run={run} look={lower} top={top} />
           <UpperRun run={run} look={upper} uh={layout.upperH} led={cfg.extras.led} />
-          <Backsplash run={run} kind={cfg.backsplash} top={top} hasUppers={layout.upperH > 0} />
+          <Backsplash run={run} kind={cfg.backsplash} colorId={cfg.backsplashColor} top={top} hasUppers={layout.upperH > 0} />
         </group>
       ))}
       <Island island={layout.island} A={layout.A} look={lower} top={top} />
