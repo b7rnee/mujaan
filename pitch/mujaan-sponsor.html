@@ -30,10 +30,10 @@ h2{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .brand{display:flex;align-items:center;gap:3.5mm;font-size:20px;font-weight:800}
 .brand img{width:12mm;height:12mm;border-radius:3mm}
 .cover .eyebrow{color:rgba(255,255,255,.55);margin-top:16mm}
-.cover h1{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1.02;margin-top:4mm}
+.cover h1{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.02;margin-top:4mm}
 .cover h1 em{font-style:normal;color:rgba(255,255,255,.55)}
 .cover .lead{margin-top:6mm;font-size:16px;line-height:1.55;color:rgba(255,255,255,.7);max-width:150mm}
-.hero{position:absolute;left:18mm;right:18mm;top:116mm;height:146mm;border-radius:7mm;overflow:hidden;background:#efefef}
+.hero{position:absolute;left:18mm;right:18mm;top:124mm;height:138mm;border-radius:7mm;overflow:hidden;background:#efefef}
 .hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 70%}
 .cover .meta{position:absolute;left:18mm;right:18mm;bottom:12mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:12px;color:rgba(255,255,255,.6)}
 .cover .meta b{display:block;color:#fff;font-size:16px}
@@ -59,7 +59,7 @@ h2{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:8mm;align-items:stretch}
 .tier{border-radius:6mm;padding:6mm 5mm;border:1.5px solid var(--line);display:flex;flex-direction:column}
 .tier .tn{font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
-.tier .tp{white-space:nowrap;font-size:21px;font-weight:800;margin-top:3mm;letter-spacing:-.02em}
+.tier .tp{white-space:nowrap;font-size:28px;font-weight:800;margin-top:3mm;letter-spacing:-.02em}
 .tier .tp small{font-size:12px;font-weight:600;color:var(--muted)}
 .tier .free{margin-top:1.5mm;font-size:11px;font-weight:700}
 .tier ul{list-style:none;padding:0;margin:5mm 0 0;font-size:11.5px;line-height:1.45}
@@ -68,7 +68,14 @@ h2{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .tier.main{background:var(--night);color:#fff;border-color:var(--night)}
 .tier.main .tn,.tier.main .tp small{color:rgba(255,255,255,.6)}
 .tier.main li{border-color:rgba(255,255,255,.14)}
-.tier .pick{align-self:flex-start;margin-top:auto;position:relative;top:3mm;font-size:10px;font-weight:800;letter-spacing:1px;padding:1.5mm 3mm;border-radius:99px;background:#fff;color:var(--ink)}
+.tier .per{margin-top:2mm;font-size:11.5px;color:var(--muted);line-height:1.4}
+.tier.main .per{color:rgba(255,255,255,.65)}
+.incl{margin-top:5mm;border-radius:6mm;background:var(--soft);padding:6mm}
+.incl ul{list-style:none;padding:0;margin:3mm 0 0;display:grid;gap:2.5mm;font-size:13px;line-height:1.45;color:var(--muted)}
+.incl li{padding-left:6mm;position:relative}
+.incl li::before{content:"✓";position:absolute;left:0;font-weight:800;color:var(--ink)}
+.incl b{color:var(--ink)}
+.tier .pick{align-self:flex-start;margin-top:4mm;font-size:10px;font-weight:800;letter-spacing:1px;padding:1.5mm 3mm;border-radius:99px;background:#fff;color:var(--ink)}
 .tnote{font-size:11px;color:var(--muted);margin-top:4mm;line-height:1.5}
 .start{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:4mm}
 .start div{border-top:2px solid var(--ink);padding-top:3mm;font-size:11.5px;line-height:1.5;color:var(--muted)}
@@ -96,8 +103,8 @@ h2{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
   <div class="in">
     <div class="brand"><img src="../public/icon-192.png" alt="">Мужаан</div>
     <div class="eyebrow">Хамтын ажиллагааны санал · 2027</div>
-    <h1>Тавилга хийлгэх гэж буй хүн <em>танайг олно</em></h1>
-    <p class="lead">Мужаан дээр хүмүүс гал тогоо, шкафныхаа хэмжээг оруулж, хавтангаа сонгоод, ойролцоо үнээ 3D-ээр боддог. Захиалга өгөхөд бэлэн болсон тэр хүнийг танай цех, дэлгүүртэй холбоно.</p>
+    <h1>Хэрэглэгч танай үйлдвэр, цехтэй холбогдоход <em>бид тусална</em></h1>
+    <p class="lead">Мужаан дээр хүмүүс тавилгынхаа хэмжээг оруулж, ойролцоо үнээ <span style="white-space:nowrap">3D-ээр</span> боддог. Яг тэр мөчид танай цех, зүсвэрийн газрыг шууд санал болгоно.</p>
   </div>
   <div class="hero"><img src="img/hero.png" alt=""></div>
   <div class="meta">
@@ -120,15 +127,15 @@ h2{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
     </div>
 
     <div class="places">
-      <div class="place"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></div><div><b>Захиалгын хүсэлт</b><span>Хэрэглэгчийн утас, хэмжээ, хавтан, ойролцоо үнэ танай цех рүү шууд очно. Дахин асуух шаардлагагүй.</span></div></div>
-      <div class="place"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></div><div><b>«Энэ загварыг хийх цех»</b><span>Үнийн задаргааны доор танай цехийн нэр, утас, хийсэн ажлын зураг.</span></div></div>
-      <div class="place"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><div><b>Хавтан сонгох үед</b><span>Танай дэлгүүрийн ДСП, МДФ, Евро хавтан өнгө, үнийн хамт харагдана.</span></div></div>
-      <div class="place"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17h5"/></svg></div><div><b>PDF файл дээр</b><span>Хэрэглэгч цех рүү илгээдэг PDF-д танай лого, холбоо барих мэдээлэл.</span></div></div>
+      <div class="place"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 15h18"/></svg></div><div><b>Баннер</b><span>Нүүр хуудас болон үнийн хуудсанд танай баннер, лого байрлана.</span></div></div>
+      <div class="place"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><div><b>Үнийн санал дээр</b><span>Хэрэглэгч үнээ аваад цех хайх үед танайг «Хамтран ажиллагч» гэж шууд санал болгоно.</span></div></div>
+      <div class="place"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></div><div><b>Холбоо барих мэдээлэл</b><span>Танай нэр, утас, хаяг. Хэрэглэгч нэг дараад танай руу залгана.</span></div></div>
+      <div class="place"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></div><div><b>Бүх төрлийн тавилгад</b><span>Гал тогоо, хувцасны шкаф, ТВ хана, коридор: аль нь ч бодсон танайх харагдана.</span></div></div>
     </div>
 
     <div class="who">
       <div><b>Тавилгын цех, үйлдвэрт</b>Хэмжээ, хавтан нь тодорхой, үнийн хүлээлт нь бодитой захиалагч.</div>
-      <div><b>Хавтангийн дэлгүүрт</b>Хүн хавтангаа сонгож байх мөчид танай өнгө, үнэ нүдэнд нь тусна.</div>
+      <div><b>ДСП, МДФ зүсвэрийн газарт</b>Хавтангаа сонгоод үнээ бодсон хүн хаана зүсүүлэхээ шууд олно.</div>
     </div>
   </div>
   <div class="foot"><span>Мужаан · mujaan.vercel.app</span><span>2</span></div>
@@ -139,49 +146,29 @@ h2{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
   <div class="ruler" style="color:var(--line)"></div>
   <div class="pad">
     <div class="eyebrow">Багцууд</div>
-    <h2 style="margin-top:3mm">Хэрэгцээндээ тохирохыг сонгоно уу</h2>
+    <h2 style="margin-top:3mm">Хугацаагаа сонгоход л болно</h2>
 
     <div class="tiers">
-      <div class="tier">
-        <div class="tn">Хүсэлт</div>
-        <div class="tp">20,000₮ <small>/ хүсэлт</small></div>
-        <div class="free">Эхний сар үнэгүй</div>
-        <ul>
-          <li>Хэрэглэгчийн утас, хэмжээ, хавтан, ойролцоо үнэ</li>
-          <li>4 талын 3D зурагтай PDF</li>
-          <li>Авах эсэхээ өөрөө шийднэ</li>
-          <li>Сарын тогтмол төлбөргүй</li>
-        </ul>
-      </div>
-      <div class="tier main">
-        <div class="tn">Цех хамтрагч</div>
-        <div class="tp">300,000₮ <small>/ сар</small></div>
-        <ul>
-          <li>Бүх хүсэлт нэмэлт төлбөргүй</li>
-          <li>«Энэ загварыг хийх цех» хэсэгт нэр, утас</li>
-          <li>Хэрэглэгчийн PDF дээр лого</li>
-          <li>Сарын тайлан: хэд үзсэн, хэд холбогдсон</li>
-        </ul>
-        <span class="pick">САНАЛ БОЛГОХ</span>
-      </div>
-      <div class="tier">
-        <div class="tn">Хавтангийн дэлгүүр</div>
-        <div class="tp">500,000₮ <small>/ сар</small></div>
-        <ul>
-          <li>Хавтан сонгох үед танай өнгө, үнэ</li>
-          <li>«Хаанаас авах» хэсэгт нэр, утас</li>
-          <li>Хэрэглэгчийн PDF-д танай нэр</li>
-          <li>Сарын тайлан: хэд үзсэн, хэд сонгосон</li>
-        </ul>
-      </div>
+      <div class="tier"><div class="tn">1 сар</div><div class="tp">300,000₮</div><div class="per">сард 300,000₮</div></div>
+      <div class="tier main"><div class="tn">3 сар</div><div class="tp">800,000₮</div><div class="per">сард ~267,000₮ · 100,000₮ хэмнэнэ</div><span class="pick">САНАЛ БОЛГОХ</span></div>
+      <div class="tier"><div class="tn">6 сар</div><div class="tp">1,500,000₮</div><div class="per">сард 250,000₮ · 300,000₮ хэмнэнэ</div></div>
     </div>
-    <p class="tnote">Үнэд НӨАТ ороогүй. Хүсэлтийн багцыг эхний сард үнэгүй туршиж, хүсэлт бодит эсэхийг өөрөө харна. Урт хугацааны гэрээний нөхцөлийг тусад нь тохиролцоно.</p>
+
+    <div class="incl">
+      <div class="eyebrow">Бүх багцад ижил</div>
+      <ul>
+        <li><b>Баннер</b> нүүр хуудас, үнийн хуудсанд</li>
+        <li><b>Холбоо барих мэдээлэл</b> нэр, утас, хаяг</li>
+        <li><b>Хамтран ажиллагч</b> үнийн санал дээр хэрэглэгчид шууд санал болгоно</li>
+      </ul>
+    </div>
+    <p class="tnote">Үнэд НӨАТ ороогүй.</p>
 
     <div class="eyebrow" style="margin-top:10mm">Яаж эхлэх вэ</div>
     <div class="start">
-      <div><b><i>1</i>Залгана</b>9504 1705 дугаарт залгаж, танай цех, дэлгүүрийн тухай ярилцана.</div>
-      <div><b><i>2</i>Мэдээллээ өгнө</b>Нэр, утас, бүс, хийсэн ажлын зураг эсвэл хавтангийн өнгө, үнэ.</div>
-      <div><b><i>3</i>Хүсэлт ирнэ</b>Танай бүсийн захиалгын хүсэлт хэмжээ, хавтан, үнийн хамт ирж эхэлнэ.</div>
+      <div><b><i>1</i>Залгана</b>9504 1705 дугаарт залгаж, танай цех, зүсвэрийн газрын тухай ярилцана.</div>
+      <div><b><i>2</i>Мэдээллээ өгнө</b>Лого, баннерын зураг, нэр, утас, хаяг.</div>
+      <div><b><i>3</i>Танайх харагдана</b>Баннер, холбоо барих мэдээлэл тань Мужаан дээр гарч, хэрэглэгчид санал болгогдоно.</div>
     </div>
   </div>
 
@@ -190,7 +177,7 @@ h2{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
     <div class="in">
       <div>
         <h2>Хамтдаа ярилцъя</h2>
-        <p>Танай цех, дэлгүүрт тохирох хэлбэрийг хамтдаа сонгоод энэ сардаа эхлүүлэх боломжтой.</p>
+        <p>Багцаа сонгоод энэ сардаа эхлүүлэх боломжтой.</p>
       </div>
       <div class="rows">
         <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><a href="tel:+97695041705"><small>Утас</small>9504 1705</a></div>
