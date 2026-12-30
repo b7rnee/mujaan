@@ -4,6 +4,7 @@ import { calcPrice, formatMnt } from './pricing.js'
 import { TypeIcon } from './components/icons.jsx'
 import { swatchBackground } from './components/ui.jsx'
 import { Logo, SceneLoading } from './AppView.jsx'
+import { CONTACT } from './contact.js'
 
 const HeroScene = lazy(() => import('./three/HeroScene.jsx'))
 
@@ -242,6 +243,22 @@ export default function Home({ onStart }) {
               </div>
             ))}
           </div>
+          <div className="reveal mt-8 flex flex-col gap-3 sm:flex-row">
+            <a
+              href={CONTACT.tel}
+              className="flex h-14 items-center justify-center gap-2 rounded-full bg-white px-7 text-[16px] font-semibold text-ink active:scale-[0.99]"
+            >
+              Залгах · {CONTACT.phone}
+            </a>
+            <a
+              href={CONTACT.pitchPdf}
+              target="_blank"
+              rel="noopener"
+              className="flex h-14 items-center justify-center rounded-full border border-white/35 px-7 text-[16px] font-semibold text-white active:scale-[0.99]"
+            >
+              Танилцуулга татах (PDF)
+            </a>
+          </div>
         </div>
       </section>
 
@@ -250,6 +267,9 @@ export default function Home({ onStart }) {
           <Logo className="size-6" /> Мужаан
         </span>
         <span>Ойролцоо үнэ. Жинхэнэ үнэ цех, хавтан, хэмжилтээс хамаарна.</span>
+        <a href={CONTACT.tel} className="font-semibold text-ink">
+          Холбоо барих: {CONTACT.phone}
+        </a>
       </footer>
 
       <div
