@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls, Environment, Lightformer } from '@react-three/drei'
+import { OrbitControls, Environment, Lightformer, SoftShadows } from '@react-three/drei'
+import { floorTexture, plasterTexture, repeated } from './textures.js'
 import * as THREE from 'three'
 import { Kitchen3D, kitchenScene } from './Kitchen3D.jsx'
 import { Cabinet3D, cabinetScene } from './Cabinet3D.jsx'
@@ -8,7 +9,6 @@ import { Tv3D, tvScene } from './Tv3D.jsx'
 
 const BG = '#e2e7e4'
 const WALL = '#e9ece9'
-const FLOOR = '#d6cfc3'
 const FRAME_SECONDS = 1.1
 
 function sceneInfo(type, cfg) {
@@ -66,11 +66,11 @@ function Room({ info }) {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(x0 + x1) / 2, 0, depth / 2 - 0.5]} receiveShadow>
         <planeGeometry args={[x1 - x0 + 6, depth + 6]} />
-        <meshStandardMaterial color={FLOOR} roughness={0.85} />
+        <meshStandardMaterial color="#ffffff" map={repeated(floorTexture(), (x1 - x0 + 6) / 1.2, (depth + 6) / 1.2)} roughness={0.7} />
       </mesh>
       <mesh position={[(x0 + x1) / 2, roomH / 2, -0.005]} receiveShadow>
         <planeGeometry args={[x1 - x0, roomH]} />
-        <meshStandardMaterial color={WALL} roughness={0.95} />
+        <meshStandardMaterial color="#ffffff" map={repeated(plasterTexture(WALL), (x1 - x0) / 2, roomH / 2)} roughness={0.95} />
       </mesh>
     </group>
   )
@@ -205,11 +205,15 @@ export default function Scene({ type, cfg, open, captureRef }) {
           shadow-bias={-0.0004}
           shadow-normalBias={0.02}
         />
+        {/* Зөөлөн, бодит сүүдэр (PCSS): шүүгээний доор, хоорондох сүүдэр хурц биш */}
+        <SoftShadows size={14} samples={8} focus={0.6} />
         <Environment resolution={256}>
           <color attach="background" args={['#d4d8da']} />
           <Lightformer intensity={2} position={[0, 4, 3]} scale={[10, 4, 1]} />
           <Lightformer intensity={1.2} position={[-5, 2, 2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
           <Lightformer intensity={1.1} position={[5, 2, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} color="#fff3e0" />
+          {/* урд талын «цонх»: гялгар хаалган дээр тусгал үүсгэнэ */}
+          <Lightformer form="rect" intensity={1.6} position={[1.5, 2.2, 6]} rotation-y={Math.PI} scale={[2.5, 1.6, 1]} />
           <Lightformer intensity={0.6} position={[0, -1, 0]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} color="#d6c8b0" />
         </Environment>
 

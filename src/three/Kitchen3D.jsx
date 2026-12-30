@@ -1,4 +1,5 @@
 import { Box, Front, Handle, LedStrip, T, lookOf, lookOfHex } from './parts.jsx'
+import { concreteTexture, graniteTexture, marbleTexture, tileTexture, repeated } from './textures.js'
 import { boardOf, byId, COUNTERTOPS, COUNTER_COLORS } from '../options.js'
 import { kitchenLayout, D, PL, BODY, LOW, UP_Y, UP_D } from '../layout/kitchen.js'
 
@@ -49,7 +50,7 @@ function LowerRun({ run, look, top }) {
     <group position={run.pos} rotation={[0, run.rot, 0]}>
       <Box p={[len / 2, PL / 2, D - 0.07]} s={[len, PL, 0.02]} look={PLINTH} />
       <Box p={[len / 2, PL + BODY / 2, (D - T) / 2]} s={[len, BODY, D - T]} look={look} />
-      <Box p={[len / 2, LOW + top.ct / 2, D / 2 + 0.01]} s={[len + 0.01, top.ct, D + 0.02]} look={top.look} />
+      <Box p={[len / 2, LOW + top.ct / 2, D / 2 + 0.01]} s={[len + 0.01, top.ct, D + 0.02]} look={top.look(len, D)} />
       {run.lower.map((m, i) => {
         const k = `${run.key}${i}`
         if (m.type === 'corner' || m.type === 'filler') {
@@ -103,7 +104,12 @@ function Backsplash({ run, kind, top, hasUppers }) {
   const [from, to] = run.bs
   const len = to - from
   if (len <= 0) return null
-  const look = spec.c ? { c: spec.c, r: spec.r, m: spec.m ?? 0 } : top.look
+  const look =
+    kind === 'tile'
+      ? { c: '#ffffff', r: spec.r, map: repeated(tileTexture(spec.c), len / 0.6, h / 0.3) }
+      : spec.c
+        ? { c: spec.c, r: spec.r, m: spec.m ?? 0 }
+        : top.look(len, h)
   return (
     <group position={run.pos} rotation={[0, run.rot, 0]}>
       <Box p={[from + len / 2, y0 + h / 2, 0.004]} s={[len, h, 0.008]} look={look} cast={false} />
@@ -119,12 +125,22 @@ function Island({ island, A, look, top }) {
     <group position={[A / 2 - L / 2, 0, island.z - ID / 2]}>
       <Box p={[L / 2, PL / 2, ID / 2]} s={[L - 0.1, PL, ID - 0.1]} look={PLINTH} />
       <Box p={[L / 2, PL + BODY / 2, ID / 2]} s={[L, BODY, ID - 0.04]} look={look} />
-      <Box p={[L / 2, LOW + top.ct / 2, ID / 2]} s={[L + 0.08, top.ct, ID + 0.06]} look={top.look} />
+      <Box p={[L / 2, LOW + top.ct / 2, ID / 2]} s={[L + 0.08, top.ct, ID + 0.06]} look={top.look(L, ID)} />
       {island.mods.map((m, i) => (
         <Front key={i} x0={m.x0} y0={PL} w={m.w} h={BODY} z={ID - 0.02 + T} look={look} handle="top" />
       ))}
     </group>
   )
+}
+
+// Тавцангийн гадаргуу: гантиг/бетон/боржин/мод, тухайн хэмжээнд давтагдана (1 texture ≈ 1.2 × 0.6 м)
+const SURFACES = { marble: marbleTexture, concrete: concreteTexture, granite: graniteTexture }
+function counterLook(cc, rough) {
+  return (w, d) => {
+    const make = SURFACES[cc.surface]
+    if (!make) return lookOfHex(cc.hex, rough, cc.wood)
+    return { c: '#ffffff', r: cc.surface === 'concrete' ? Math.max(rough, 0.6) : rough, map: repeated(make(cc.hex), w / 1.2, d / 0.6) }
+  }
 }
 
 export function Kitchen3D({ cfg }) {
@@ -133,7 +149,7 @@ export function Kitchen3D({ cfg }) {
   const upper = lookOf(cfg.upperColor, boardOf(cfg.upperFacade ?? cfg.facade).rough)
   const ctop = byId(COUNTERTOPS, cfg.countertop)
   const cc = byId(COUNTER_COLORS, cfg.counterColor)
-  const top = { ct: ctop.thick, look: lookOfHex(cc.hex, ctop.rough, cc.wood) }
+  const top = { ct: ctop.thick, look: counterLook(cc, ctop.rough) }
   return (
     <group>
       {layout.runs.map((run) => (

@@ -21,6 +21,12 @@ export const COLORS = {
   navy: { label: 'Хөх', hex: '#34445b' },
   graphite: { label: 'Графит', hex: '#3a3c3f' },
   cashmere: { label: 'Кашемир', hex: '#d5c8b5' },
+  whiteGloss: { label: 'Цагаан', hex: '#f6f5f2' },
+  beigeGloss: { label: 'Шаргал', hex: '#e4d6bf' },
+  greyGloss: { label: 'Саарал', hex: '#b1b4b1' },
+  sageGloss: { label: 'Ногоон', hex: '#8fa188' },
+  graphiteGloss: { label: 'Графит', hex: '#3a3d41' },
+  wineGloss: { label: 'Бор улаан', hex: '#6b2d34' },
   anthracite: { label: 'Антрацит', hex: '#45484b' },
   naturalOak: { label: 'Царс натурал', hex: '#b88a5a', wood: true },
   walnut: { label: 'Хушга', hex: '#6b4a34', wood: true },
@@ -31,12 +37,16 @@ export const colorOptions = (ids) => ids.map((id) => ({ id, ...COLORS[id] }))
 // ───────── Хаалганы хавтан ─────────
 export const BOARDS = [
   {
-    id: 'ru_dsp', label: 'Орос Kronospan ДСП', hint: '1 хавтан ≈ 150–180 мянга', tier: 1, rough: 0.6,
+    id: 'ru_dsp', label: 'ДСП', hint: '1 хавтан ≈ 150–180 мянга', tier: 1, rough: 0.6,
     colors: ['white', 'grey', 'oak', 'seaside', 'darkwood', 'concrete'],
   },
   {
-    id: 'hansol', label: 'Hansol МДФ матт', hint: 'Солонгос, гөлгөр матт гадаргуу', tier: 2, rough: 0.4,
+    id: 'hansol', label: 'МДФ матт', hint: 'Гөлгөр, гялалзахгүй гадаргуу', tier: 2, rough: 0.4,
     colors: ['whiteMatt', 'cream', 'greyMatt', 'sage', 'navy', 'graphite'],
+  },
+  {
+    id: 'mdf_gloss', label: 'МДФ гялгар', hint: 'Гялалзсан, толин гадаргуу', tier: 3, rough: 0.07,
+    colors: ['whiteGloss', 'beigeGloss', 'greyGloss', 'sageGloss', 'graphiteGloss', 'wineGloss'],
   },
   {
     id: 'euro', label: 'Евро хавтан', hint: '1 хавтан ≈ 290–400 мянга', tier: 3, rough: 0.45,
@@ -69,9 +79,9 @@ export const COUNTERTOPS = [
 ]
 
 export const COUNTER_COLORS = [
-  { id: 'white', label: 'Цагаан', hex: '#efede8' },
-  { id: 'concrete', label: 'Бетон', hex: '#9c9a95' },
-  { id: 'black', label: 'Хар', hex: '#26272a' },
+  { id: 'white', label: 'Цагаан гантиг', hex: '#efede8', surface: 'marble' },
+  { id: 'concrete', label: 'Бетон', hex: '#9c9a95', surface: 'concrete' },
+  { id: 'black', label: 'Хар боржин', hex: '#2a2b2e', surface: 'granite' },
   { id: 'oak', label: 'Модон', hex: '#ad8053', wood: true },
 ]
 

@@ -26,9 +26,9 @@ describe('owner kitchen calibration', () => {
     expect(get('cut').amount).toBe(1_200_000)
     expect(get('install').amount).toBeCloseTo(1_190_000, -4)
   })
-  it('hardware ≈ 700k', () => {
-    expect(get('hardware').amount).toBeGreaterThan(550_000)
-    expect(get('hardware').amount).toBeLessThan(850_000)
+  it('hardware 400–600k (owner: ~160–190 cm kitchen)', () => {
+    expect(get('hardware').amount).toBeGreaterThanOrEqual(400_000)
+    expect(get('hardware').amount).toBeLessThanOrEqual(600_000)
   })
   it('real price 5.5M falls inside the shown range', () => {
     expect(r.low).toBeLessThanOrEqual(5_500_000)
@@ -36,12 +36,12 @@ describe('owner kitchen calibration', () => {
   })
 })
 
-describe('mixed boards (lower ДСП + upper Hansol)', () => {
+describe('mixed boards (lower ДСП + upper МДФ матт)', () => {
   const mixed = { ...OWNER_KITCHEN, facade: 'ru_dsp', facadeColor: 'white', upperFacade: 'hansol', upperColor: 'whiteMatt' }
   it('prices each board separately', () => {
     const items = calcPrice('kitchen', mixed).items
-    expect(items.find((i) => i.id === 'facade-lower').label).toContain('Орос Kronospan ДСП (доод)')
-    expect(items.find((i) => i.id === 'facade-upper').label).toContain('Hansol МДФ матт (дээд)')
+    expect(items.find((i) => i.id === 'facade-lower').label).toContain('ДСП (доод)')
+    expect(items.find((i) => i.id === 'facade-upper').label).toContain('МДФ матт (дээд)')
   })
   it('no upper board when there are no upper cabinets', () => {
     const items = calcPrice('kitchen', { ...mixed, uppers: 'none' }).items
@@ -90,6 +90,14 @@ describe('kitchen layout', () => {
     const q = kitchenQuantities(kitchenLayout(DEFAULTS.kitchen))
     expect(q.carcass).toBeGreaterThan(0)
     expect(q.doors).toBeGreaterThan(0)
+  })
+})
+
+describe('owner target range', () => {
+  it('190×160 ДСП kitchen lands in 4.5–6M', () => {
+    const r = calcPrice('kitchen', { ...DEFAULTS.kitchen, A: 190, B: 160 })
+    expect(r.low).toBeGreaterThanOrEqual(4_500_000)
+    expect(r.high).toBeLessThanOrEqual(6_000_000)
   })
 })
 

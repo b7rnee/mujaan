@@ -17,7 +17,7 @@ export function wallsCm(cfg) {
 }
 
 // pick(): [хямд, үнэтэй] хүрээнээс аль нэгийг сонгоно
-// Нүүрний хавтанг (хавтан, өнгө) хос бүрээр тоолно: доод ДСП + дээд Hansol бол тус тусдаа хавтан
+// Нүүрний хавтанг (хавтан, өнгө) хос бүрээр тоолно: доод ДСП + дээд МДФ бол тус тусдаа хавтан
 // fronts: [{ part: 'lower' | 'upper', board, color, area }]
 function facadeItems(fronts, P, pick) {
   const groups = new Map()

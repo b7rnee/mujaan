@@ -47,7 +47,9 @@ function woodTexture(hex) {
 // Өнгөний id → материалын тохиргоо { c, r, map }
 export function lookOf(colorId, rough) {
   const col = colorOf(colorId)
-  return col.wood ? { c: '#ffffff', r: Math.max(rough, 0.55), map: woodTexture(col.hex) } : { c: col.hex, r: rough }
+  if (col.wood) return { c: '#ffffff', r: Math.max(rough, 0.55), map: woodTexture(col.hex) }
+  // Гялгар хавтан: лакан бүрхүүл (clearcoat) — орчны гэрэл тод тусна
+  return rough < 0.1 ? { c: col.hex, r: 0.18, coat: true } : { c: col.hex, r: rough }
 }
 export function lookOfHex(hex, rough, wood) {
   return wood ? { c: '#ffffff', r: rough, map: woodTexture(hex) } : { c: hex, r: rough }
@@ -59,17 +61,31 @@ export function Box({ p, s, look, c, r = 0.55, m = 0, e, ei = 0, opacity, cast =
     <mesh position={p} castShadow={cast} receiveShadow {...rest}>
       <boxGeometry args={s} />
       {/* map нэмэгдэх/хасагдахад three.js shader-ээ дахин хөрвүүлэхгүй тул материалыг шинээр үүсгэнэ */}
-      <meshStandardMaterial
-        key={mat.map ? mat.map.uuid : 'plain'}
-        color={mat.c}
-        map={mat.map ?? null}
-        roughness={mat.r ?? r}
-        metalness={mat.m ?? m}
-        emissive={e ?? '#000000'}
-        emissiveIntensity={ei}
-        transparent={opacity != null}
-        opacity={opacity ?? 1}
-      />
+      {mat.coat ? (
+        <meshPhysicalMaterial
+          key="coat"
+          color={mat.c}
+          roughness={mat.r}
+          metalness={0}
+          clearcoat={1}
+          clearcoatRoughness={0.04}
+          envMapIntensity={1.5}
+          transparent={opacity != null}
+          opacity={opacity ?? 1}
+        />
+      ) : (
+        <meshStandardMaterial
+          key={mat.map ? mat.map.uuid : 'plain'}
+          color={mat.c}
+          map={mat.map ?? null}
+          roughness={mat.r ?? r}
+          metalness={mat.m ?? m}
+          emissive={e ?? '#000000'}
+          emissiveIntensity={ei}
+          transparent={opacity != null}
+          opacity={opacity ?? 1}
+        />
+      )}
     </mesh>
   )
 }
