@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Section, Stepper, Choice, Toggle, Counter } from './components/ui.jsx'
+import { Section, Stepper, Choice, Toggle, Counter, choiceClass } from './components/ui.jsx'
 import { Sheet, PickRow, OptionChips, ColorGrid } from './components/sheet.jsx'
 import { ShapeIcon } from './components/icons.jsx'
 import { AccessoryArt } from './components/accessories.jsx'
@@ -275,11 +275,9 @@ function ExtraCard({ item, on, onToggle }) {
       type="button"
       aria-pressed={on}
       onClick={onToggle}
-      className={`relative flex flex-col overflow-hidden rounded-xl border text-left transition-colors ${
-        on ? 'border-pine ring-2 ring-pine' : 'border-rule bg-sheet'
-      }`}
+      className={`relative flex flex-col overflow-hidden rounded-2xl text-left ${choiceClass(on)}`}
     >
-      <span className="relative block aspect-[4/3] w-full bg-mist">
+      <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-[14px] bg-mist">
         {photo ? (
           <img src={`/accessories/${item.id}.jpg`} alt="" loading="lazy" onError={() => setPhoto(false)} className="size-full object-cover" />
         ) : (
@@ -288,16 +286,16 @@ function ExtraCard({ item, on, onToggle }) {
           </span>
         )}
         <span
-          className={`absolute right-2 top-2 grid size-7 place-items-center rounded-full text-[14px] shadow ${
-            on ? 'bg-pine text-white' : 'bg-white/90 text-transparent'
+          className={`absolute right-2 top-2 grid size-7 place-items-center rounded-full text-[14px] font-bold shadow ${
+            on ? 'bg-ink text-white' : 'bg-white/90 text-transparent'
           }`}
         >
           ✓
         </span>
       </span>
-      <span className={`flex flex-1 flex-col px-2.5 pb-2.5 pt-2 ${on ? 'bg-mist' : ''}`}>
-        <span className="text-[14px] font-semibold leading-tight">{item.label}</span>
-        <span className="mt-auto pt-1.5 font-display text-[11.5px] font-bold text-brass-deep">{priceRange(lo, hi)}</span>
+      <span className="flex flex-1 flex-col px-2.5 pb-2.5 pt-2">
+        <span className="text-[14.5px] font-bold leading-tight">{item.label}</span>
+        <span className="mt-auto pt-1.5 text-[12.5px] font-semibold text-dust">{priceRange(lo, hi)}</span>
       </span>
     </button>
   )

@@ -9,6 +9,9 @@ import { CONTACT } from './contact.js'
 
 const HeroScene = lazy(() => import('./three/HeroScene.jsx'))
 
+// Цех, материал борлуулагчдад зориулсан хэсэг ба хөл хэсгийн утас. true болговол буцаж гарна.
+const SHOW_PARTNERS = false
+
 // Нүүрний 3D: монголд хамгийн их хийлгэдэг хослолууд (ДСП тавцан, ДСП/плита хормогч; чулуу ховор).
 // Хэмжээ нь тооцоолуурын үнэ `band` дотор багтахаар сонгогдсон: товч дарж орход нүүрэнд харсан үнээс зөрөхгүй.
 const SHOWCASE = [
@@ -226,8 +229,8 @@ export default function Home({ onStart }) {
         </ul>
       </section>
 
-      {/* ── Цех, зүсвэрийн газарт ── */}
-      <section className="px-4 pb-12 lg:px-8 lg:pb-20">
+      {/* ── Цех, материал борлуулагчдад (одоохондоо нуусан: хэрэглэгчид тавилгын газар гэж бодоод залгаад байсан) ── */}
+      {SHOW_PARTNERS && <section className="px-4 pb-12 lg:px-8 lg:pb-20">
         <div className="mx-auto max-w-6xl rounded-[28px] bg-ink px-6 py-9 text-white lg:flex lg:items-end lg:justify-between lg:gap-10 lg:px-12 lg:py-14">
           <div>
             <h2 className="font-display text-[1.9rem] font-extrabold leading-[1.05] tracking-[-0.03em] lg:text-[2.6rem]">Тавилга, материал борлуулагч, тавилгын бэлдэц үйлдвэр</h2>
@@ -242,16 +245,18 @@ export default function Home({ onStart }) {
             <PhoneIcon /> {CONTACT.phone}
           </a>
         </div>
-      </section>
+      </section>}
 
-      <footer className="mx-auto flex max-w-6xl flex-col gap-3 px-4 pb-28 pt-2 text-[14px] text-dust lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:pb-10">
+      <footer className="mx-auto flex max-w-6xl flex-col gap-3 border-t border-rule px-4 pb-28 pt-6 text-[14px] text-dust lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:pb-10">
         <span className="flex items-center gap-2 font-display font-bold text-ink">
           <Logo className="size-6" /> Мужаан
         </span>
         <span>Ойролцоо үнэ. Жинхэнэ үнэ цех, хавтан, хэмжилтээс хамаарна.</span>
-        <a href={CONTACT.tel} className="font-semibold text-ink">
-          Холбоо барих: {CONTACT.phone}
-        </a>
+        {SHOW_PARTNERS && (
+          <a href={CONTACT.tel} className="font-semibold text-ink">
+            Холбоо барих: {CONTACT.phone}
+          </a>
+        )}
       </footer>
 
       <div

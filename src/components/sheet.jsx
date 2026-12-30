@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { swatchBackground } from './ui.jsx'
+import { swatchBackground, choiceClass, ChevronRight } from './ui.jsx'
 
 // Доороос гарч ирдэг цонх (утсан дээр), компьютер дээр голд нээгдэнэ.
 // Esc, дэвсгэр, × товчоор хаагдана; нээлттэй үед хуудас scroll хийгдэхгүй.
@@ -27,41 +27,36 @@ export function Sheet({ open, title, onClose, children }) {
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="relative flex max-h-[82dvh] w-full flex-col rounded-t-2xl bg-sheet shadow-2xl outline-none animate-[sheet-up_.25s_ease] sm:max-w-lg sm:rounded-2xl"
+        className="relative flex max-h-[82dvh] w-full flex-col rounded-t-[28px] bg-sheet shadow-2xl outline-none animate-[sheet-up_.25s_ease] sm:max-w-lg sm:rounded-[28px]"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-rule px-5 py-4">
-          <h2 className="text-[1.1rem] font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Хаах" className="grid size-10 place-items-center rounded-full bg-stone text-xl text-ink">
+        <span className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-rule sm:hidden" aria-hidden="true" />
+        <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-3">
+          <h2 className="font-display text-[1.35rem] font-extrabold tracking-[-0.02em]">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Хаах" className="grid size-10 place-items-center rounded-full bg-mist text-xl text-ink">
             ×
           </button>
         </div>
-        <div className="overflow-y-auto px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-4">{children}</div>
+        <div className="overflow-y-auto px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-2">{children}</div>
       </div>
     </div>
   )
 }
 
-// Нэг мөр: зүүн талд жижиг дээж, сонгосон утга, баруун талд «›»
+// Нэг мөр: зүүн талд дээж, сонгосон утга, баруун талд сум
 export function PickRow({ label, value, swatch, onClick }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-xl border border-rule bg-sheet px-3.5 py-3 text-left transition-colors hover:border-pine/40"
-    >
-      {swatch && <span className="size-11 shrink-0 rounded-lg border border-black/10" style={{ background: swatchBackground(swatch) }} />}
+    <button type="button" onClick={onClick} className="flex w-full items-center gap-3.5 rounded-2xl bg-mist py-2.5 pl-2.5 pr-3.5 text-left active:bg-[#e6e6e6]">
+      {swatch && <span className="size-12 shrink-0 rounded-xl border border-black/10" style={{ background: swatchBackground(swatch) }} />}
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] text-dust">{label}</span>
-        <span className="block truncate font-semibold leading-snug">{value}</span>
+        <span className="block text-[13.5px] text-dust">{label}</span>
+        <span className="block truncate text-[16px] font-bold leading-snug">{value}</span>
       </span>
-      <span className="text-2xl leading-none text-dust" aria-hidden="true">
-        ›
-      </span>
+      <ChevronRight className="size-5 shrink-0 text-dust" />
     </button>
   )
 }
 
-// Цонхны дотор: жижиг товчнуудын мөр (хавтан, тавцангийн материал)
+// Цонхны дотор: материалын сонголт (хавтан, тавцан)
 export function OptionChips({ options, value, onChange }) {
   return (
     <div className="grid gap-2">
@@ -73,15 +68,13 @@ export function OptionChips({ options, value, onChange }) {
             type="button"
             aria-pressed={on}
             onClick={() => onChange(o.id)}
-            className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
-              on ? 'border-pine bg-mist ring-1 ring-pine' : 'border-rule bg-sheet'
-            }`}
+            className={`flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left ${choiceClass(on)}`}
           >
             <span>
-              <span className="block font-semibold leading-tight">{o.label}</span>
+              <span className="block text-[16px] font-bold leading-tight">{o.label}</span>
               {o.hint && <span className="mt-0.5 block text-[14px] text-dust">{o.hint}</span>}
             </span>
-            {o.tier && <span className="shrink-0 font-display text-[12px] font-bold text-brass-deep">{'₮'.repeat(o.tier)}</span>}
+            {o.tier && <span className="shrink-0 font-display text-[13px] font-bold text-ink">{'₮'.repeat(o.tier)}</span>}
           </button>
         )
       })}
@@ -98,10 +91,10 @@ export function ColorGrid({ options, value, onPick }) {
         return (
           <button key={o.id} type="button" aria-pressed={on} onClick={() => onPick(o.id)} className="flex flex-col items-stretch gap-1.5 text-left">
             <span
-              className={`block h-16 rounded-xl border border-black/10 ${on ? 'ring-[3px] ring-pine ring-offset-2' : ''}`}
+              className={`block h-16 rounded-2xl border border-black/10 ${on ? 'ring-[3px] ring-ink ring-offset-2' : ''}`}
               style={{ background: swatchBackground(o) }}
             />
-            <span className={`text-[13px] leading-tight ${on ? 'font-semibold text-ink' : 'text-dust'}`}>{o.label}</span>
+            <span className={`text-[13px] leading-tight ${on ? 'font-bold text-ink' : 'text-dust'}`}>{o.label}</span>
           </button>
         )
       })}

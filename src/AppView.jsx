@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { TypeIcon } from './components/icons.jsx'
 import { Sheet } from './components/sheet.jsx'
 import { formatMnt } from './pricing.js'
@@ -112,37 +112,26 @@ export function SceneButton({ children, onClick, active = false }) {
   )
 }
 
-// Алхмууд дараалалтай тул дугаартай; идэвхтэй алхам үргэлж харагдах газраа гүйлгэгдэнэ
+// Алхмууд: нэг мөрөнд бүгд харагдана (гүйлгэхгүй). Дээд зураас нь явц, доор нь нэр.
 export function StepNav({ titles, current, onPick }) {
-  const activeRef = useRef(null)
-  useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
-  }, [current])
   return (
-    <nav className="no-scrollbar -mx-4 overflow-x-auto px-4 lg:-mx-5 lg:px-5" aria-label="Алхмууд">
-      <ol className="flex min-w-max gap-1 border-b border-rule">
+    <nav aria-label="Алхмууд">
+      <ol className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${titles.length}, minmax(0, 1fr))` }}>
         {titles.map((title, i) => {
           const on = i === current
           const done = i < current
           return (
             <li key={title}>
               <button
-                ref={on ? activeRef : undefined}
                 type="button"
                 onClick={() => onPick(i)}
                 aria-current={on ? 'step' : undefined}
-                className={`-mb-px flex items-center gap-1.5 border-b-[3px] px-2 pb-2 pt-1 text-[14px] transition-colors ${
-                  on ? 'border-brass font-semibold text-ink' : 'border-transparent text-dust'
-                }`}
+                className="flex w-full flex-col items-stretch gap-1.5 pb-1 pt-2 text-left"
               >
-                <span
-                  className={`grid size-5 place-items-center rounded-full font-display text-[10px] font-bold ${
-                    on ? 'bg-pine text-brass-light' : done ? 'bg-pine/75 text-white' : 'bg-rule text-dust'
-                  }`}
-                >
-                  {i + 1}
+                <span className={`h-[5px] rounded-full transition-colors ${on || done ? 'bg-ink' : 'bg-rule'}`} />
+                <span className={`truncate text-[12.5px] leading-tight lg:text-[13.5px] ${on ? 'font-bold text-ink' : done ? 'font-medium text-ink/70' : 'text-dust'}`}>
+                  {title}
                 </span>
-                {title}
               </button>
             </li>
           )
@@ -152,46 +141,63 @@ export function StepNav({ titles, current, onPick }) {
   )
 }
 
-// Доод мөр: өмнөх алхам ба дараагийн алхам. Хэзээ ч юмаар дарагдахгүй.
-export function ActionBar({ canBack, atSummary, last, busy, onBack, onNext, onPdf }) {
+// Доод мөр: өмнөх алхам ба дараагийн алхам (нэрээр нь). Хэзээ ч юмаар дарагдахгүй.
+export function ActionBar({ canBack, atSummary, last, nextTitle, busy, onBack, onNext, onPdf }) {
   return (
-    <div className="flex shrink-0 gap-2 border-t border-rule bg-sheet px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 lg:px-5 lg:pb-5 lg:pt-4">
+    <div className="flex shrink-0 gap-2 bg-sheet px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-1px_0_rgb(0_0_0/0.06)] lg:px-5 lg:pb-5 lg:pt-4">
       {canBack && (
-        <button type="button" onClick={onBack} aria-label="Өмнөх алхам" className="grid size-12 shrink-0 place-items-center rounded-full border border-rule text-2xl text-ink active:scale-95">
-          ‹
+        <button type="button" onClick={onBack} aria-label="Өмнөх алхам" className="grid size-14 shrink-0 place-items-center rounded-full bg-mist text-ink active:scale-95">
+          <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m12 4-6 6 6 6" />
+          </svg>
         </button>
       )}
       <button
         type="button"
         disabled={busy}
         onClick={atSummary ? onPdf : onNext}
-        className="h-12 flex-1 rounded-full bg-pine px-5 text-[15px] font-semibold text-white shadow-[0_2px_0_#000] active:translate-y-px disabled:opacity-60"
+        className="h-14 flex-1 rounded-full bg-ink px-5 text-[16px] font-semibold text-white active:scale-[0.99] disabled:opacity-60"
       >
-        {atSummary ? (busy ? 'PDF бэлдэж байна…' : 'PDF татах') : last ? 'Үнийг харах' : 'Дараагийн алхам'}
+        {atSummary ? (busy ? 'PDF бэлдэж байна…' : 'PDF татах') : last ? 'Үнийг харах' : `Дараах: ${nextTitle}`}
       </button>
     </div>
   )
 }
 
-// Үнийн задаргаа + PDF
+// Үнийн задаргаа + PDF. Үнийн яг доор: энэ бол барагцаа тооцоо гэсэн сануулга.
 export function Summary({ price, title, busy, onPdf, onShare }) {
   return (
     <>
-      <div className="overflow-hidden rounded-2xl bg-pine text-white">
-        <div className="ruler h-3" aria-hidden="true" />
-        <div className="px-5 pb-5 pt-3">
-          <p className="text-[14px] text-white/70">{title}</p>
-          <p className="mt-1 font-display text-[1.6rem] font-bold leading-tight tabular-nums text-brass-light">
+      <div className="rounded-[24px] bg-mist px-4 pb-5 pt-5 text-center">
+        <p className="text-[15px] text-dust">{title}</p>
+        <div key={price.total} className="measure mt-3 flex items-center gap-2">
+          <span className="measure-end" aria-hidden="true" />
+          <span className="measure-line" aria-hidden="true" />
+          <span className="shrink-0 font-display text-[1.6rem] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
             {formatMnt(price.low)} – {formatMnt(price.high)} ₮
-          </p>
-          <p className="mt-1 text-[14px] text-white/70">Дунджаар {formatMnt(price.total)} ₮ орчим</p>
+          </span>
+          <span className="measure-line" aria-hidden="true" />
+          <span className="measure-end" aria-hidden="true" />
         </div>
+        <p className="mt-3 text-[14px] text-dust">Дунджаар {formatMnt(price.total)} ₮ орчим</p>
+        <p className="mt-3 inline-block rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-semibold text-white">Бодит үнэ биш, барагцаа тооцоо</p>
       </div>
+
+      <div role="note" className="flex gap-3 rounded-2xl border-2 border-ink px-4 py-3.5">
+        <svg viewBox="0 0 24 24" className="mt-0.5 size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" />
+          <path d="M12 11v6M12 7.5v.01" />
+        </svg>
+        <p className="text-[15px] leading-relaxed">
+          <b>Энэ бол бодит үнэ биш, барагцаа тооцоо.</b> Жинхэнэ үнэ цех, хавтан, хэмжилтээс хамаарна. Захиалахаасаа өмнө 2–3 цехээс үнэ асуугаарай.
+        </p>
+      </div>
+
       <section>
-        <h3 className="mb-2 font-semibold">Юунд хэд орох вэ</h3>
-        <ul className="divide-y divide-rule overflow-hidden rounded-xl border border-rule bg-sheet text-[15px]">
+        <h3 className="mb-3 text-[18px] font-bold tracking-[-0.01em]">Юунд хэд орох вэ</h3>
+        <ul className="divide-y divide-white overflow-hidden rounded-2xl bg-mist text-[15px]">
           {price.items.map((i) => (
-            <li key={i.id} className="flex items-baseline justify-between gap-4 px-4 py-2.5">
+            <li key={i.id} className="flex items-baseline justify-between gap-4 px-4 py-3">
               <span className="leading-snug">{i.label}</span>
               <span className="shrink-0 font-semibold tabular-nums">{formatMnt(i.amount)} ₮</span>
             </li>
@@ -202,20 +208,17 @@ export function Summary({ price, title, busy, onPdf, onShare }) {
         type="button"
         disabled={busy}
         onClick={onPdf}
-        className="flex w-full items-center gap-3 rounded-xl border border-pine bg-sheet p-3.5 text-left active:scale-[0.99] disabled:opacity-60"
+        className="flex w-full items-center gap-3.5 rounded-2xl bg-mist p-3 text-left active:bg-[#e6e6e6] disabled:opacity-60"
       >
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-pine font-display text-[11px] font-bold text-brass-light">PDF</span>
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-ink font-display text-[12px] font-bold text-white">PDF</span>
         <span className="min-w-0">
-          <span className="block font-semibold leading-tight">{busy ? 'Бэлдэж байна…' : 'Үнийн задаргаа + 3D зураг татах'}</span>
+          <span className="block text-[16px] font-bold leading-tight">{busy ? 'Бэлдэж байна…' : 'Үнийн задаргаа, 3D зураг татах'}</span>
           <span className="mt-0.5 block text-[13px] text-dust">4 талаас харагдах зураг, хэмжээ, материал, үнэ</span>
         </span>
       </button>
-      <button type="button" onClick={onShare} className="w-full rounded-xl border border-rule bg-sheet px-4 py-3 text-[15px] font-medium active:scale-[0.99]">
+      <button type="button" onClick={onShare} className="w-full rounded-full bg-mist px-4 py-3.5 text-[15px] font-semibold active:bg-[#e6e6e6]">
         Холбоос хуваалцах
       </button>
-      <p className="rounded-xl border-l-4 border-pine bg-mist px-4 py-3 text-[14px] leading-relaxed">
-        Энэ бол ойролцоо үнэ. Жинхэнэ үнэ цех, хавтангийн брэнд, хэмжилтээс хамаарна. Захиалахаасаа өмнө 2–3 цехээс үнэ асуугаарай.
-      </p>
     </>
   )
 }
