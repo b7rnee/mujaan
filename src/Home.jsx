@@ -19,11 +19,11 @@ const SHOWCASE = [
     },
   },
   {
-    id: 'mid', band: '4.5–6 сая', label: 'Графит + царс', size: 'Булангийн гал тогоо 190 × 150 см',
+    id: 'mid', band: '4.5–6 сая', label: 'Хүрэн + цөцгий', size: 'Булангийн гал тогоо 190 × 150 см',
     cfg: {
       shape: 'L', A: 190, B: 150, uppers: 'standard',
-      facade: 'hansol', facadeColor: 'graphite', upperFacade: 'ru_dsp', upperColor: 'sonoma',
-      countertop: 'ldsp', counterColor: 'oak', backsplash: 'tile', backsplashColor: 'tileWhite',
+      facade: 'ru_dsp', facadeColor: 'darkwood', upperFacade: 'hansol', upperColor: 'cream',
+      countertop: 'ldsp', counterColor: 'travertine', backsplash: 'tile', backsplashColor: 'tileBeige',
     },
   },
   {
