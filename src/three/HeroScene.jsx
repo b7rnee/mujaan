@@ -11,26 +11,48 @@ import { boardOf, byId, colorOf, COUNTERTOPS, COUNTER_COLORS } from '../options.
 const SWAY = 0.4 // хүн хөндөхгүй үед зүүн, баруун тийш аажуухан эргэлдэх өнцөг (рад)
 const IDLE_SECONDS = 2.5
 
-// Хавтан бүр 3D дээр хаана байгааг заасан шошго: дээд хаалга, тавцан, доод хаалга
+// Ханын (run) доторх цэгийг дэлхийн координат руу: run.pos дээрээс run.rot өнцгөөр эргүүлнэ
+function toWorld(run, x, y, z) {
+  const c = Math.cos(run.rot)
+  const s = Math.sin(run.rot)
+  return [run.pos[0] + x * c + z * s, y, run.pos[2] - x * s + z * c]
+}
+
+// Хавтан бүр 3D дээр хаана байгааг заасан шошго: дээд хаалга, тавцан, доод хаалга.
+// Байрлалыг модулиудаас авна: хэмжээ өөрчлөгдөхөд ч шошго духовка, угаалтуур биш хаалга заана.
 function calloutsFor(cfg) {
   const l = kitchenLayout(cfg)
   const ct = byId(COUNTERTOPS, cfg.countertop)
+  const runA = l.runs[0]
+  const runB = l.runs.find((r) => r.key === 'B')
+
+  // Доод хаалга: камерт хамгийн ойр (баруун талын) хаалга/шургуулга
+  const doors = l.runs.flatMap((r) =>
+    r.lower.filter((m) => m.type === 'door' || m.type === 'drawers').map((m) => toWorld(r, m.x0 + m.w / 2, PL + BODY * 0.45, D + 0.01)),
+  )
+  const lower = doors.sort((a, b) => b[0] - a[0])[0] ?? toWorld(runA, l.A * 0.85, PL + BODY * 0.45, D + 0.01)
+
+  // Тавцан: Г хэлбэрт зүүн ханын голд, шулуунд зүүн захад
+  const top = runB
+    ? toWorld(runB, runB.cabLen * 0.5, LOW + ct.thick, D * 0.55)
+    : toWorld(runA, l.A * 0.12, LOW + ct.thick, D * 0.6)
+
   return [
     {
       id: 'upper', side: 'left', caption: 'Дээд хаалга',
       text: `${boardOf(cfg.upperFacade).label} · ${colorOf(cfg.upperColor).label}`,
-      pos: [l.A * 0.69, UP_Y + l.upperH * 0.55, UP_D + 0.01],
+      pos: toWorld(runA, l.A * 0.69, UP_Y + l.upperH * 0.55, UP_D + 0.01),
     },
     {
-      // Зүүн хананы тавцан (Б хана: дэлхийн x = гүн, z = хананы дагуу)
-      id: 'top', side: 'right', caption: 'Тавцан, хормогч',
+      id: 'top', side: 'right', caption: 'Тавцан',
       text: `${ct.label} · ${byId(COUNTER_COLORS, cfg.counterColor).label}`,
-      pos: [D * 0.55, LOW + ct.thick, l.B * 0.5],
+      pos: top,
     },
     {
-      id: 'lower', side: 'left', caption: 'Доод хаалга',
+      // Зүүн хананы хаалга бол шошго баруун тийш: дэлгэцээс гарахгүй
+      id: 'lower', side: lower[0] < l.A * 0.5 ? 'right' : 'left', caption: 'Доод хаалга',
       text: `${boardOf(cfg.facade).label} · ${colorOf(cfg.facadeColor).label}`,
-      pos: [l.A * 0.88, PL + BODY * 0.45, D + 0.01],
+      pos: lower,
     },
   ]
 }
