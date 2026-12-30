@@ -125,7 +125,7 @@ export function cabinetScene(cfg) {
     height: H,
     walls: { left: false, right: false },
     labels: [
-      { pos: [W / 2, H + 0.1, cfg.D / 100], text: `${cfg.W} см`, tag: 'Өргөн' },
+      { pos: [W / 2, 0.45, cfg.D / 100 + 0.06], text: `${cfg.W} см`, tag: 'Өргөн' },
       { pos: [W + 0.15, H / 2, cfg.D / 100], text: `${cfg.H} см`, tag: 'Өндөр' },
     ],
   }

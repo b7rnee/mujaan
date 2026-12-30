@@ -134,11 +134,11 @@ export function PriceBar({ price, title, onClick }) {
         <span className="flex items-center gap-3 px-5 pb-3.5 pt-2.5">
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] text-white/65">{title}</span>
-            <span key={price.total} className="block animate-[settle_.25s_ease] whitespace-nowrap font-display text-[1.25rem] font-bold leading-tight tabular-nums text-tape sm:text-[1.5rem]">
+            <span key={price.total} className="block animate-[settle_.25s_ease] whitespace-nowrap font-display text-[1.1rem] font-bold leading-tight tabular-nums text-tape min-[400px]:text-[1.25rem] sm:text-[1.5rem]">
               {formatMnt(price.low)} – {formatMnt(price.high)} ₮
             </span>
           </span>
-          <span className="shrink-0 rounded-lg border border-white/25 px-3 py-2 text-[14px] font-medium">Задаргаа</span>
+          <span className="shrink-0 rounded-lg border border-white/25 px-2.5 py-2 text-[13px] font-medium sm:px-3 sm:text-[14px]">Задаргаа</span>
         </span>
       </button>
     </div>
