@@ -8,24 +8,37 @@ import { CONTACT } from './contact.js'
 
 const HeroScene = lazy(() => import('./three/HeroScene.jsx'))
 
-// Нүүрний 3D: МДФ, ДСП, чулууг хослуулсан жишээ гал тогоонууд
+// Нүүрний 3D: монголд хамгийн их хийлгэдэг хослолууд (ДСП тавцан, ДСП/плита хормогч; чулуу ховор).
+// Хэмжээ нь тооцоолуурын үнэ `band` дотор багтахаар сонгогдсон: товч дарж орход нүүрэнд харсан үнээс зөрөхгүй.
 const SHOWCASE = [
   {
-    id: 'marble', label: 'Гантиг + царс',
-    cfg: { facade: 'ru_dsp', facadeColor: 'oak', upperFacade: 'hansol', upperColor: 'whiteMatt', countertop: 'quartz', counterColor: 'white', backsplash: 'stone', backsplashColor: 'white' },
+    id: 'basic', band: '3.5–5 сая', label: 'Цагаан + царс', size: 'Шулуун гал тогоо 240 см',
+    cfg: {
+      shape: 'I', A: 240, uppers: 'standard',
+      facade: 'ru_dsp', facadeColor: 'oak', upperFacade: 'ru_dsp', upperColor: 'white',
+      countertop: 'ldsp', counterColor: 'white', backsplash: 'ldsp', backsplashColor: 'beige',
+    },
   },
   {
-    id: 'graphite', label: 'Графит + травертин',
-    cfg: { facade: 'hansol', facadeColor: 'graphite', upperFacade: 'ru_dsp', upperColor: 'sonoma', countertop: 'acrylStone', counterColor: 'travertine', backsplash: 'stone', backsplashColor: 'travertine' },
+    id: 'mid', band: '4.5–6 сая', label: 'Хүрэн + цөцгий', size: 'Булангийн гал тогоо 190 × 150 см',
+    cfg: {
+      shape: 'L', A: 190, B: 150, uppers: 'standard',
+      facade: 'ru_dsp', facadeColor: 'darkwood', upperFacade: 'hansol', upperColor: 'cream',
+      countertop: 'ldsp', counterColor: 'travertine', backsplash: 'tile', backsplashColor: 'tileBeige',
+    },
   },
   {
-    id: 'sage', label: 'Ногоон + тэраццо',
-    cfg: { facade: 'hansol', facadeColor: 'sage', upperFacade: 'mdf_gloss', upperColor: 'whiteGloss', countertop: 'quartz', counterColor: 'terrazzo', backsplash: 'stone', backsplashColor: 'terrazzo' },
+    id: 'better', band: '6.5–8 сая', label: 'Ногоон матт', size: 'Булангийн гал тогоо 240 × 170 см',
+    cfg: {
+      shape: 'L', A: 240, B: 170, uppers: 'tall',
+      facade: 'hansol', facadeColor: 'sage', upperFacade: 'mdf_gloss', upperColor: 'whiteGloss',
+      countertop: 'ldsp', counterColor: 'white', backsplash: 'tile', backsplashColor: 'tileWhite',
+    },
   },
 ]
 const SHOWCASE_BASE = {
-  ...DEFAULTS.kitchen, shape: 'L', A: 280, B: 200, H: 270, uppers: 'tall',
-  extras: { ...DEFAULTS.kitchen.extras, sink: true, led: true },
+  ...DEFAULTS.kitchen, H: 270,
+  extras: { ...DEFAULTS.kitchen.extras, sink: true, led: false },
 }
 const showcaseCfg = (preset) => ({ ...SHOWCASE_BASE, ...preset.cfg })
 
@@ -90,7 +103,7 @@ export default function Home({ onStart }) {
         </div>
       </header>
 
-      {/* ── Нүүр: гарчиг + МДФ/ДСП/чулуун 3D загвар ── */}
+      {/* ── Нүүр: гарчиг + төсвөөр сонгох 3D жишээ загвар ── */}
       <section className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-5 px-4 pb-10 pt-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-12 lg:px-8 lg:pb-20 lg:pt-14">
         <div className="animate-[settle_.5s_ease]">
           <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-dust">Тавилгын 3D үнийн тооцоолуур</p>
@@ -98,7 +111,7 @@ export default function Home({ onStart }) {
             Тавилгаа 3D‑ээр угсраад үнээ шууд мэд
           </h1>
           <p className="mt-3 max-w-md text-[16px] leading-relaxed text-dust lg:mt-4 lg:text-[18px]">
-            Хэмжээгээ оруулж, ДСП, МДФ, чулуун тавцангаа сонгоход ойролцоо үнэ 1 минутад гарна. Үнэгүй, бүртгэлгүй.
+            Хэмжээгээ оруулж, ДСП, МДФ хавтан, тавцангаа сонгоход ойролцоо үнэ 1 минутад гарна. Үнэгүй, бүртгэлгүй.
           </p>
           <div className="mt-6 hidden lg:block">
             <StartButton onClick={startShowcase} />
@@ -115,7 +128,8 @@ export default function Home({ onStart }) {
             </span>
           </div>
 
-          <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0" role="radiogroup" aria-label="Жишээ загвар">
+          <p className="mt-4 text-[13px] font-semibold text-dust">Төсвөөрөө сонгоод үз</p>
+          <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Төсөв">
             {SHOWCASE.map((p) => {
               const on = p.id === presetId
               return (
@@ -125,12 +139,13 @@ export default function Home({ onStart }) {
                   role="radio"
                   aria-checked={on}
                   onClick={() => setPresetId(p.id)}
-                  className={`flex shrink-0 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-[14px] font-semibold transition-colors ${
+                  className={`flex min-w-0 flex-col items-start gap-2 rounded-2xl border p-2.5 text-left transition-colors lg:p-3 ${
                     on ? 'border-ink bg-ink text-white' : 'border-rule bg-white text-ink'
                   }`}
                 >
                   <PresetDots preset={p} />
-                  {p.label}
+                  <span className="text-[15px] font-bold leading-tight tabular-nums lg:text-[16px]">{p.band}</span>
+                  <span className={`-mt-1.5 w-full truncate text-[11.5px] ${on ? 'text-white/65' : 'text-dust'}`}>{p.label}</span>
                 </button>
               )
             })}
@@ -138,7 +153,7 @@ export default function Home({ onStart }) {
 
           <div className="mt-3 flex items-end justify-between gap-3 rounded-2xl bg-[#f6f6f6] px-4 py-3.5">
             <div className="min-w-0">
-              <p className="text-[13px] text-dust">Энэ загвар · Булангийн гал тогоо 280 × 200 см</p>
+              <p className="text-[13px] text-dust">{preset.label} · {preset.size}</p>
               <p key={price.total} className="mt-0.5 animate-[settle_.25s_ease] font-display text-[1.25rem] font-bold tabular-nums">
                 {formatMnt(price.low)} – {formatMnt(price.high)} ₮
               </p>
