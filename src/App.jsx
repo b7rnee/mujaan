@@ -194,8 +194,8 @@ export default function App() {
         panel={
           <div className="px-4 pb-8 pt-1.5 lg:px-5 lg:pt-1">
             <StepNav titles={titles} current={Math.min(step, steps.length)} onPick={goStep} />
-            <div key={`${type}-${step}`} className="mt-5 animate-[settle_.25s_ease] space-y-7">
-              {atSummary ? <Summary price={price} title={priceTitle} busy={busy} onPdf={downloadPdf} onShare={share} /> : steps[step].body}
+            <div key={`${type}-${step}`} className={`mt-5 animate-[settle_.25s_ease] ${atSummary ? 'space-y-4' : 'space-y-7'}`}>
+              {atSummary ? <Summary price={price} title={priceTitle} onShare={share} /> : steps[step].body}
             </div>
           </div>
         }

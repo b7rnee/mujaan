@@ -58,10 +58,11 @@ export function PickRow({ label, value, swatch, onClick }) {
   )
 }
 
-// Цонхны дотор: материалын сонголт (хавтан, тавцан)
+// Цонхны дотор: материалын сонголт (хавтан, тавцан, хормогч) — 3 бол нэг мөрөнд, 4 бол 2×2
 export function OptionChips({ options, value, onChange }) {
+  const cols = options.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
   return (
-    <div className="grid gap-2">
+    <div className={`grid gap-2 ${cols}`}>
       {options.map((o) => {
         const on = o.id === value
         return (
@@ -70,13 +71,11 @@ export function OptionChips({ options, value, onChange }) {
             type="button"
             aria-pressed={on}
             onClick={() => onChange(o.id)}
-            className={`flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left ${choiceClass(on)}`}
+            className={`relative flex min-w-0 flex-col items-start gap-0.5 rounded-2xl px-3 py-2.5 text-left ${choiceClass(on)}`}
           >
-            <span>
-              <span className="block text-[16px] font-bold leading-tight">{o.label}</span>
-              {o.hint && <span className="mt-0.5 block text-[14px] text-dust">{o.hint}</span>}
-            </span>
-            {o.tier && <span className="shrink-0 font-display text-[13px] font-bold text-ink">{'₮'.repeat(o.tier)}</span>}
+            {o.tier && <span className="absolute right-2.5 top-2.5 font-display text-[11px] font-bold text-ink">{'₮'.repeat(o.tier)}</span>}
+            <span className={`text-[15px] font-bold leading-tight ${o.tier ? 'pr-6' : ''}`}>{o.label}</span>
+            {o.hint && <span className="line-clamp-2 text-[12px] leading-snug text-dust">{o.hint}</span>}
           </button>
         )
       })}
@@ -87,16 +86,16 @@ export function OptionChips({ options, value, onChange }) {
 // Цонхны дотор: өнгөний дээжүүд, дармагц onPick
 export function ColorGrid({ options, value, onPick }) {
   return (
-    <div className="grid grid-cols-3 gap-2.5">
+    <div className="grid grid-cols-4 gap-2">
       {options.map((o) => {
         const on = o.id === value
         return (
           <button key={o.id} type="button" aria-pressed={on} onClick={() => onPick(o.id)} className="flex flex-col items-stretch gap-1.5 text-left">
             <span
-              className={`block h-16 rounded-2xl border border-black/10 ${on ? 'ring-[3px] ring-ink ring-offset-2' : ''}`}
+              className={`block aspect-square rounded-2xl border border-black/10 ${on ? 'ring-[3px] ring-ink ring-offset-2' : ''}`}
               style={{ background: swatchBackground(o) }}
             />
-            <span className={`text-[13px] leading-tight ${on ? 'font-bold text-ink' : 'text-dust'}`}>{o.label}</span>
+            <span className={`line-clamp-2 text-[12px] leading-tight ${on ? 'font-bold text-ink' : 'text-dust'}`}>{o.label}</span>
           </button>
         )
       })}

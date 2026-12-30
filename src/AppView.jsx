@@ -164,59 +164,44 @@ export function ActionBar({ canBack, atSummary, last, nextTitle, busy, onBack, o
   )
 }
 
-// Үнийн задаргаа + PDF. Үнийн яг доор: энэ бол барагцаа тооцоо гэсэн сануулга.
-export function Summary({ price, title, busy, onPdf, onShare }) {
+// Үнийн алхам (нягт): үнэ + «барагцаа тооцоо» сануулга нэг карт дотор, задаргаа нягт мөрүүдээр.
+// PDF-ийг доод товчоор татна (давхар товч байхгүй).
+export function Summary({ price, title, onShare }) {
   return (
     <>
-      <div className="rounded-[24px] bg-mist px-4 pb-5 pt-5 text-center">
-        <p className="text-[15px] text-dust">{title}</p>
-        <div key={price.total} className="measure mt-3 flex items-center gap-2">
+      <div className="rounded-[22px] bg-mist px-4 py-4">
+        <p className="text-center text-[14px] text-dust">{title}</p>
+        <div key={price.total} className="measure mt-2 flex items-center gap-2">
           <span className="measure-end" aria-hidden="true" />
           <span className="measure-line" aria-hidden="true" />
-          <span className="shrink-0 font-display text-[1.6rem] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
+          <span className="shrink-0 font-display text-[1.45rem] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
             {formatMnt(price.low)} – {formatMnt(price.high)} ₮
           </span>
           <span className="measure-line" aria-hidden="true" />
           <span className="measure-end" aria-hidden="true" />
         </div>
-        <p className="mt-3 text-[14px] text-dust">Дунджаар {formatMnt(price.total)} ₮ орчим</p>
-        <p className="mt-3 inline-block rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-semibold text-white">Бодит үнэ биш, барагцаа тооцоо</p>
-      </div>
-
-      <div role="note" className="flex gap-3 rounded-2xl border-2 border-ink px-4 py-3.5">
-        <svg viewBox="0 0 24 24" className="mt-0.5 size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9.5" />
-          <path d="M12 11v6M12 7.5v.01" />
-        </svg>
-        <p className="text-[15px] leading-relaxed">
-          <b>Энэ бол бодит үнэ биш, барагцаа тооцоо.</b> Жинхэнэ үнэ цех, хавтан, хэмжилтээс хамаарна. Захиалахаасаа өмнө 2–3 цехээс үнэ асуугаарай.
-        </p>
+        <p className="mt-2 text-center text-[13px] text-dust">Дунджаар {formatMnt(price.total)} ₮ орчим</p>
+        <div role="note" className="mt-3 rounded-2xl bg-ink px-3.5 py-2.5 text-white">
+          <p className="text-[14px] font-bold leading-snug">Энэ бол бодит үнэ биш, барагцаа тооцоо</p>
+          <p className="mt-0.5 text-[12.5px] leading-snug text-white/70">Жинхэнэ үнэ цех, хавтан, хэмжилтээс хамаарна. Захиалахаасаа өмнө 2–3 цехээс үнэ асуугаарай.</p>
+        </div>
       </div>
 
       <section>
-        <h3 className="mb-3 text-[18px] font-bold tracking-[-0.01em]">Юунд хэд орох вэ</h3>
-        <ul className="divide-y divide-white overflow-hidden rounded-2xl bg-mist text-[15px]">
+        <h3 className="mb-2 text-[16px] font-bold tracking-[-0.01em]">Юунд хэд орох вэ</h3>
+        <ul className="divide-y divide-white overflow-hidden rounded-2xl bg-mist text-[14px]">
           {price.items.map((i) => (
-            <li key={i.id} className="flex items-baseline justify-between gap-4 px-4 py-3">
+            <li key={i.id} className="flex items-baseline justify-between gap-3 px-3.5 py-2">
               <span className="leading-snug">{i.label}</span>
               <span className="shrink-0 font-semibold tabular-nums">{formatMnt(i.amount)} ₮</span>
             </li>
           ))}
         </ul>
       </section>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={onPdf}
-        className="flex w-full items-center gap-3.5 rounded-2xl bg-mist p-3 text-left active:bg-[#e6e6e6] disabled:opacity-60"
-      >
-        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-ink font-display text-[12px] font-bold text-white">PDF</span>
-        <span className="min-w-0">
-          <span className="block text-[16px] font-bold leading-tight">{busy ? 'Бэлдэж байна…' : 'Үнийн задаргаа, 3D зураг татах'}</span>
-          <span className="mt-0.5 block text-[13px] text-dust">4 талаас харагдах зураг, хэмжээ, материал, үнэ</span>
-        </span>
-      </button>
-      <button type="button" onClick={onShare} className="w-full rounded-full bg-mist px-4 py-3.5 text-[15px] font-semibold active:bg-[#e6e6e6]">
+      <button type="button" onClick={onShare} className="flex w-full items-center justify-center gap-2 rounded-full bg-mist px-4 py-3 text-[15px] font-semibold active:bg-[#e6e6e6]">
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+        </svg>
         Холбоос хуваалцах
       </button>
     </>
