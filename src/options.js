@@ -153,7 +153,6 @@ export const KITCHEN_EXTRAS = [
   { id: 'pans', label: 'Тогоо, хайруулын тавиур', hint: 'Шургуулганд, босоо хуваагч' },
   { id: 'spice', label: 'Амтлагчийн тоноглол', hint: 'Нарийн, татдаг тавиур' },
   { id: 'cutlery', label: 'Халбага, сэрээний хуваагч', hint: 'Шургуулганд' },
-  { id: 'lift', label: 'Дээш өргөгддөг хаалга', hint: 'Дээд шүүгээнд, механизм' },
   { id: 'led', label: 'LED гэрэл', hint: 'Дээд шүүгээний доор' },
 ]
 
@@ -186,7 +185,7 @@ export const DEFAULTS = {
     shape: 'L', A: 300, B: 200, C: 200, H: 270, island: false, islandLen: 160,
     uppers: 'tall', facade: 'ru_dsp', facadeColor: 'white', upperFacade: 'ru_dsp', upperColor: 'white',
     countertop: 'ldsp', counterColor: 'concrete', backsplash: 'ldsp', backsplashColor: 'oak',
-    extras: { sink: true, trash: false, dryer: false, cutlery: false, lift: false, corner: false, pans: false, spice: false, led: false },
+    extras: { sink: true, trash: false, dryer: false, cutlery: false, corner: false, pans: false, spice: false, led: false },
   },
   wardrobe: {
     ...COMMON,

@@ -43,14 +43,6 @@ const art = {
       <path d="M58 26.5V36" stroke={B} strokeWidth="2" strokeLinecap="round" />
     </>
   ),
-  lift: (
-    <>
-      <rect x="10" y="26" width="60" height="20" rx="2" fill={L} stroke={P} strokeWidth="2" />
-      <path d="M10 26 L22 6 H70 L70 26" fill="#fff" stroke={P} strokeWidth="2" strokeLinejoin="round" />
-      <path d="M18 26 L26 14" stroke={B} strokeWidth="3" strokeLinecap="round" />
-      <path d="M52 10l6-4 6 4M58 6v10" fill="none" stroke={B} strokeWidth="2" strokeLinecap="round" />
-    </>
-  ),
   corner: (
     <>
       <path d="M10 8h60v38H10z" fill={L} stroke={P} strokeWidth="2" />

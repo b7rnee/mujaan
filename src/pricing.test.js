@@ -154,6 +154,9 @@ describe('kitchen fittings (тоноглол)', () => {
     expect(extrasAmount({ ...DEFAULTS.kitchen.extras, pans: true })).toBeGreaterThan(base)
     expect(extrasAmount({ ...DEFAULTS.kitchen.extras, spice: true })).toBeGreaterThan(base)
   })
+  it('lift-up door is not offered (owner removed it)', () => {
+    expect(KITCHEN_EXTRAS.map((e) => e.id)).not.toContain('lift')
+  })
   it('every offered fitting has a price', () => {
     for (const e of KITCHEN_EXTRAS) expect(PRICES.kitchenExtras[e.id], e.id).toBeDefined()
   })
