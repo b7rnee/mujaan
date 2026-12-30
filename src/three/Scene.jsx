@@ -6,9 +6,9 @@ import { Kitchen3D, kitchenScene } from './Kitchen3D.jsx'
 import { Cabinet3D, cabinetScene } from './Cabinet3D.jsx'
 import { Tv3D, tvScene } from './Tv3D.jsx'
 
-const BG = '#dfe3e5'
-const WALL = '#e6e8e7'
-const FLOOR = '#cfbc9e'
+const BG = '#e2e7e4'
+const WALL = '#e9ece9'
+const FLOOR = '#d6cfc3'
 const FRAME_SECONDS = 1.1
 
 function sceneInfo(type, cfg) {
@@ -98,9 +98,9 @@ function LabelLayer({ labels, refs }) {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       {labels.map((l, i) => (
-        <div key={l.tag} ref={(el) => (refs.current[i] = el)} className="tape-tag absolute left-0 top-0 opacity-0">
-          <span className="tape-tag__name">{l.tag}</span>
-          <span className="tape-tag__value">{l.text}</span>
+        <div key={l.tag} ref={(el) => (refs.current[i] = el)} className="dim-tag absolute left-0 top-0 opacity-0">
+          <span className="dim-tag__name">{l.tag}</span>
+          <span className="dim-tag__value">{l.text}</span>
         </div>
       ))}
     </div>
@@ -120,7 +120,7 @@ export default function Scene({ type, cfg, open, glRef }) {
         camera={{ position: [cx + 3, 2.6, 6], fov: 38, near: 0.05, far: 60 }}
         gl={{ preserveDrawingBuffer: true, antialias: true }}
         onCreated={({ gl }) => {
-          gl.toneMapping = THREE.ACESFilmicToneMapping
+          gl.toneMapping = THREE.NeutralToneMapping
           if (glRef) glRef.current = gl
         }}
       >

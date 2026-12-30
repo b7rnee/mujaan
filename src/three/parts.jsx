@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
 import { colorOf } from '../options.js'
 
 export const T = 0.018 // хавтангийн зузаан (м)
@@ -71,6 +72,48 @@ export function Box({ p, s, look, c, r = 0.55, m = 0, e, ei = 0, opacity, cast =
       />
     </mesh>
   )
+}
+
+RectAreaLightUniformsLib.init()
+
+// LED тууз: тод гэрэлтдэг шугам + доош тусдаг дулаан шар гэрэл (тавцан, хормогч дээр толбо үүсгэнэ).
+// Локал координатад: x = 0..len, гэрэл y түвшинд, z гүнд байрлана.
+// glow: { wallZ, drop } өгвөл ар хана дээр гэрлээс доош бүдгэрдэг шар толбо зурна (хормогч гэрэлтэж харагдана)
+export function LedStrip({ len, y, z, intensity = 14, glow }) {
+  const w = Math.max(0.05, len - 0.04)
+  return (
+    <group>
+      <mesh position={[len / 2, y, z]}>
+        <boxGeometry args={[w, 0.012, 0.03]} />
+        <meshBasicMaterial color="#ffd27a" toneMapped={false} />
+      </mesh>
+      <rectAreaLight position={[len / 2, y - 0.012, z]} rotation={[-Math.PI / 2, 0, 0]} width={w} height={0.14} intensity={intensity} color="#ffa23a" />
+      {glow && (
+        <mesh position={[len / 2, y - glow.drop / 2, glow.wallZ]}>
+          <planeGeometry args={[w, glow.drop]} />
+          <meshBasicMaterial map={glowTexture()} color="#ffb13d" transparent opacity={0.85} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+        </mesh>
+      )}
+    </group>
+  )
+}
+
+// Дээрээс доош бүдгэрдэг градиент (нэг удаа үүсгэнэ)
+let glowTex
+function glowTexture() {
+  if (glowTex) return glowTex
+  const c = document.createElement('canvas')
+  c.width = 4
+  c.height = 128
+  const g = c.getContext('2d')
+  const grad = g.createLinearGradient(0, 0, 0, 128)
+  grad.addColorStop(0, 'rgba(255,255,255,0.75)')
+  grad.addColorStop(0.35, 'rgba(255,255,255,0.32)')
+  grad.addColorStop(1, 'rgba(255,255,255,0)')
+  g.fillStyle = grad
+  g.fillRect(0, 0, 4, 128)
+  glowTex = new THREE.CanvasTexture(c)
+  return glowTex
 }
 
 // Бариул: босоо эсвэл хэвтээ нарийн металл

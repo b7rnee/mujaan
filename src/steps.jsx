@@ -1,8 +1,10 @@
-import { Section, Stepper, Choice, Swatches, Toggle, Counter, swatchBackground } from './components/ui.jsx'
+import { useCallback, useState } from 'react'
+import { Section, Stepper, Choice, Toggle, Counter } from './components/ui.jsx'
+import { Sheet, PickRow, OptionChips, ColorGrid } from './components/sheet.jsx'
 import { ShapeIcon } from './components/icons.jsx'
 import {
   SHAPES, UPPERS, BOARDS, COUNTERTOPS, COUNTER_COLORS, BACKSPLASHES,
-  HARDWARE, KITCHEN_EXTRAS, DOORS, TV_LAYOUTS, LIMITS, boardOf, colorOptions, validColor,
+  HARDWARE, KITCHEN_EXTRAS, DOORS, TV_LAYOUTS, LIMITS, boardOf, byId, colorOf, colorOptions, validColor,
 } from './options.js'
 
 const Services = ({ cfg, set }) => (
@@ -12,31 +14,88 @@ const Services = ({ cfg, set }) => (
   </Section>
 )
 
-// Хавтан солиход тухайн хавтанд байхгүй өнгийг эхний өнгөөр солино
-const pickBoard = (cfg, set) => (facade) => {
-  const patch = { facade, facadeColor: validColor(facade, cfg.facadeColor) }
-  if ('upperColor' in cfg) patch.upperColor = validColor(facade, cfg.upperColor)
-  set(patch)
-}
-
-const Style = ({ cfg, set, twoTone = false }) => {
-  const colors = colorOptions(boardOf(cfg.facade).colors)
+// Загвар: мөр бүр сонгосон зүйлээ л харуулна, дарахад доороос цонх гарна.
+// Хавтан + өнгө цонхонд: хавтан солиход цонх нээлттэй үлдэнэ, өнгө дармагц хаагдана.
+function StylePanel({ type, cfg, set }) {
+  const [sheet, setSheet] = useState(null)
+  const close = useCallback(() => setSheet(null), [])
+  const kitchen = type === 'kitchen'
+  const parts = [{ key: 'lower', label: kitchen ? 'Доод шүүгээ' : 'Хаалганы хавтан', board: 'facade', color: 'facadeColor' }]
+  if (kitchen && cfg.uppers !== 'none') parts.push({ key: 'upper', label: 'Дээд шүүгээ', board: 'upperFacade', color: 'upperColor' })
+  const part = parts.find((p) => p.key === sheet)
+  const ctop = byId(COUNTERTOPS, cfg.countertop)
+  const ccol = byId(COUNTER_COLORS, cfg.counterColor)
   return (
     <>
-      <Section title="Хаалганы хавтан" hint="₮ тэмдэг олон байх тусам үнэтэй">
-        <Choice options={BOARDS} value={cfg.facade} onChange={pickBoard(cfg, set)} cols={1} extra={boardChips} />
+      <Section title="Өнгө, материал" hint="Дарж сонгоно">
+        <div className="space-y-2">
+          {parts.map((p) => {
+            const c = { id: cfg[p.color], ...colorOf(cfg[p.color]) }
+            return <PickRow key={p.key} label={p.label} value={`${boardOf(cfg[p.board]).label} · ${c.label}`} swatch={c} onClick={() => setSheet(p.key)} />
+          })}
+          {kitchen && (
+            <>
+              <PickRow label="Тавцан" value={`${ctop.label} · ${ccol.label}`} swatch={ccol} onClick={() => setSheet('countertop')} />
+              <PickRow label="Хормогч" value={byId(BACKSPLASHES, cfg.backsplash).label} onClick={() => setSheet('backsplash')} />
+            </>
+          )}
+        </div>
       </Section>
-      <Section title={twoTone ? 'Доод шүүгээний өнгө' : 'Өнгө'}>
-        <Swatches options={colors} value={cfg.facadeColor} onChange={(v) => set({ facadeColor: v })} />
-      </Section>
-      {twoTone && (
-        <Section title="Дээд шүүгээний өнгө" hint="Доодтой ижил эсвэл өөр өнгө">
-          <Swatches options={colors} value={cfg.upperColor} onChange={(v) => set({ upperColor: v })} />
-        </Section>
-      )}
       <Section title="Нугас, бариул">
         <Choice options={HARDWARE} value={cfg.hardware} onChange={(v) => set({ hardware: v })} />
       </Section>
+
+      <Sheet open={!!part} title={part?.label ?? ''} onClose={close}>
+        {part && (
+          <div className="space-y-5">
+            <Section title="Хавтан" hint="₮ олон байх тусам үнэтэй">
+              <OptionChips
+                options={BOARDS}
+                value={cfg[part.board]}
+                onChange={(b) => set({ [part.board]: b, [part.color]: validColor(b, cfg[part.color]) })}
+              />
+            </Section>
+            <Section title="Өнгө">
+              <ColorGrid
+                options={colorOptions(boardOf(cfg[part.board]).colors)}
+                value={cfg[part.color]}
+                onPick={(c) => {
+                  set({ [part.color]: c })
+                  close()
+                }}
+              />
+            </Section>
+          </div>
+        )}
+      </Sheet>
+      <Sheet open={sheet === 'countertop'} title="Тавцан" onClose={close}>
+        <div className="space-y-5">
+          <Section title="Материал">
+            <OptionChips options={COUNTERTOPS} value={cfg.countertop} onChange={(v) => set({ countertop: v })} />
+          </Section>
+          <Section title="Өнгө">
+            <ColorGrid
+              options={COUNTER_COLORS}
+              value={cfg.counterColor}
+              onPick={(c) => {
+                set({ counterColor: c })
+                close()
+              }}
+            />
+          </Section>
+        </div>
+      </Sheet>
+      <Sheet open={sheet === 'backsplash'} title="Хормогч (фартук)" onClose={close}>
+        <p className="mb-3 text-[15px] text-dust">Тавцан ба дээд шүүгээний хоорондох хана</p>
+        <OptionChips
+          options={BACKSPLASHES}
+          value={cfg.backsplash}
+          onChange={(v) => {
+            set({ backsplash: v })
+            close()
+          }}
+        />
+      </Sheet>
     </>
   )
 }
@@ -92,14 +151,7 @@ export function getSteps(type, cfg, set) {
         title: 'Загвар',
         body: (
           <>
-            <Style cfg={cfg} set={set} twoTone={cfg.uppers !== 'none'} />
-            <Section title="Тавцан">
-              <Choice options={COUNTERTOPS} value={cfg.countertop} onChange={(v) => set({ countertop: v })} cols={1} />
-              <Swatches options={COUNTER_COLORS} value={cfg.counterColor} onChange={(v) => set({ counterColor: v })} />
-            </Section>
-            <Section title="Хормогч (фартук)" hint="Тавцан ба дээд шүүгээний хоорондох хана">
-              <Choice options={BACKSPLASHES} value={cfg.backsplash} onChange={(v) => set({ backsplash: v })} />
-            </Section>
+            <StylePanel type="kitchen" cfg={cfg} set={set} />
           </>
         ),
       },
@@ -138,7 +190,7 @@ export function getSteps(type, cfg, set) {
         title: 'Загвар',
         body: (
           <>
-            <Style cfg={cfg} set={set} />
+            <StylePanel type="tv" cfg={cfg} set={set} />
             <Toggle label="Модон рейк хавтан" hint="Зурагтын ард босоо модон зураас" checked={cfg.panel} onChange={(v) => set({ panel: v })} />
           </>
         ),
@@ -183,7 +235,7 @@ export function getSteps(type, cfg, set) {
         </>
       ),
     },
-    { title: 'Загвар', body: <Style cfg={cfg} set={set} /> },
+    { title: 'Загвар', body: <StylePanel type={type} cfg={cfg} set={set} /> },
     {
       title: 'Нэмэлт',
       body: (
@@ -197,15 +249,4 @@ export function getSteps(type, cfg, set) {
       ),
     },
   ]
-}
-
-// Хавтангийн картан дээр тухайн хавтангийн өнгөнүүдийн жижиг дээж
-function boardChips(board) {
-  return (
-    <span className="mt-1.5 flex gap-1" aria-hidden="true">
-      {colorOptions(board.colors).map((c) => (
-        <span key={c.id} className="h-4 w-7 rounded-[3px] border border-black/10" style={{ background: swatchBackground(c) }} />
-      ))}
-    </span>
-  )
 }

@@ -123,16 +123,16 @@ export default function App() {
       c.height = h + band
       const x = c.getContext('2d')
       x.drawImage(img, 0, 0, w, h)
-      x.fillStyle = '#23272c'
+      x.fillStyle = '#1f3d36'
       x.fillRect(0, h, w, band)
-      x.fillStyle = '#f4c21b'
+      x.fillStyle = '#dcbc84'
       x.fillRect(0, h, w, 18)
-      x.fillStyle = '#23272c'
+      x.fillStyle = '#1f3d36'
       for (let t = 0; t < w; t += 12) x.fillRect(t, h, t % 60 === 0 ? 3 : 1.5, t % 60 === 0 ? 16 : 9)
       x.fillStyle = 'rgba(255,255,255,.7)'
       x.font = '500 30px "Golos Text", sans-serif'
       x.fillText(priceTitle, 48, h + 74)
-      x.fillStyle = '#f4c21b'
+      x.fillStyle = '#dcbc84'
       x.font = '700 60px Unbounded, sans-serif'
       x.fillText(`${formatMnt(price.low)} – ${formatMnt(price.high)} ₮`, 48, h + 150)
       x.fillStyle = 'rgba(255,255,255,.55)'

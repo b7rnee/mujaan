@@ -1,4 +1,4 @@
-import { Box, Front, Handle, T, lookOf, lookOfHex } from './parts.jsx'
+import { Box, Front, Handle, LedStrip, T, lookOf, lookOfHex } from './parts.jsx'
 import { boardOf, byId, COUNTERTOPS, COUNTER_COLORS } from '../options.js'
 import { kitchenLayout, D, PL, BODY, LOW, UP_Y, UP_D, SPECIAL } from '../layout/kitchen.js'
 
@@ -98,7 +98,7 @@ function UpperRun({ run, look, uh, led }) {
           <Front key={i} x0={m.x0} y0={UP_Y} w={m.w} h={uh} z={UP_D} look={look} handle="bottom" />
         ),
       )}
-      {led && <Box p={[len / 2, UP_Y - 0.006, UP_D - 0.05]} s={[len - 0.04, 0.008, 0.02]} c="#fff6dc" e="#ffe7a8" ei={2.2} cast={false} />}
+      {led && <LedStrip len={len} y={UP_Y - 0.008} z={UP_D - 0.06} glow={{ wallZ: 0.012, drop: UP_Y - LOW - 0.04 }} />}
     </group>
   )
 }

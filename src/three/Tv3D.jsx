@@ -1,4 +1,4 @@
-import { Box, Front, T, lookOf } from './parts.jsx'
+import { Box, Front, LedStrip, T, lookOf } from './parts.jsx'
 import { boardOf } from '../options.js'
 import { tvLayout, TV } from '../layout/cabinet.js'
 
@@ -42,7 +42,11 @@ export function Tv3D({ cfg }) {
           <Front key={i} x0={midX0 + i * fw} y0={LB_Y} w={fw} h={LB_H} z={LB_D} look={look} handle="top" />
         ),
       )}
-      {cfg.led && <Box p={[midX0 + midW / 2, LB_Y - 0.006, LB_D - 0.08]} s={[midW - 0.08, 0.008, 0.02]} c="#fff6dc" e="#ffe7a8" ei={2.4} cast={false} />}
+      {cfg.led && (
+        <group position={[midX0, 0, 0]}>
+          <LedStrip len={midW} y={LB_Y - 0.008} z={LB_D - 0.1} intensity={16} />
+        </group>
+      )}
       {full && (
         <>
           {[0, W - TOWER].map((x0) => (

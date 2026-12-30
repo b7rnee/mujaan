@@ -1,58 +1,57 @@
 @import "tailwindcss";
 
-/* Мужааны цех: ДСП саарал, харандаа графит, рулеткийн шар, зургийн хэмжээсний цэнхэр */
+/* Нарс ногоон + гууль: тайван, үнэтэй тавилгын шоурум */
 @theme {
   --font-sans: "Golos Text", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Unbounded", "Golos Text", ui-sans-serif, sans-serif;
-  --color-board: #e7eaec;
+  --color-stone: #eef0ee;
   --color-sheet: #ffffff;
-  --color-graphite: #23272c;
-  --color-graphite-soft: #3a4047;
-  --color-dust: #69717a;
-  --color-rule: #d3d8dc;
-  --color-tape: #f4c21b;
-  --color-tape-deep: #c99a00;
-  --color-line: #2e6da4;
-  --color-line-soft: #e4eef7;
+  --color-pine: #1f3d36;
+  --color-pine-soft: #2d5249;
+  --color-mist: #e4ece9;
+  --color-brass: #c29a5b;
+  --color-brass-light: #dcbc84;
+  --color-brass-deep: #94713a;
+  --color-ink: #1c2422;
+  --color-dust: #68716e;
+  --color-rule: #d6dbd8;
 }
 
 html { font-size: 17px; -webkit-tap-highlight-color: transparent; }
 @media (min-width: 1024px) { html { font-size: 16px; } }
-body { background: var(--color-board); color: var(--color-graphite); font-family: var(--font-sans); }
+body { background: var(--color-stone); color: var(--color-ink); font-family: var(--font-sans); }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--color-line); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--color-brass); outline-offset: 2px; }
 
-/* Рулеткийн тууз: 1 см тутам жижиг, 5 см тутам том зураас */
-.tape {
-  background-color: var(--color-tape);
+/* Хэмжээсийн зураас: 1 см тутам жижиг, 5 см тутам том (гууль) */
+.ruler {
   background-image:
-    repeating-linear-gradient(90deg, rgb(35 39 44 / 0.75) 0 1px, transparent 1px 8px),
-    repeating-linear-gradient(90deg, rgb(35 39 44 / 0.9) 0 1.5px, transparent 1.5px 40px);
-  background-size: 100% 7px, 100% 13px;
+    repeating-linear-gradient(90deg, rgb(194 154 91 / 0.75) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(90deg, rgb(194 154 91 / 1) 0 1.5px, transparent 1.5px 40px);
+  background-size: 100% 6px, 100% 11px;
   background-repeat: repeat-x;
-  background-position: 0 0, 0 0;
 }
 
-/* 3D дээрх хэмжээний шошго */
-.tape-tag {
+/* 3D дээрх хэмжээний шошго: ногоон дэвсгэр, гууль зураас */
+.dim-tag {
   display: inline-flex;
   align-items: baseline;
   gap: 0.35rem;
   white-space: nowrap;
-  padding: 0.55rem 0.6rem 0.3rem;
-  border-radius: 3px;
-  box-shadow: 0 4px 14px -4px rgb(35 39 44 / 0.45);
-  background-color: var(--color-tape);
-  background-image: repeating-linear-gradient(90deg, rgb(35 39 44 / 0.8) 0 1px, transparent 1px 6px);
-  background-size: 100% 5px;
+  padding: 0.5rem 0.65rem 0.32rem;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px -6px rgb(28 36 34 / 0.55);
+  background-color: var(--color-pine);
+  background-image: repeating-linear-gradient(90deg, rgb(220 188 132 / 0.9) 0 1px, transparent 1px 6px);
+  background-size: 100% 4px;
   background-repeat: repeat-x;
-  color: var(--color-graphite);
+  color: #fff;
 }
-.tape-tag__name { font-size: 11px; font-weight: 600; opacity: 0.7; }
-.tape-tag__value { font-family: var(--font-display); font-size: 12px; font-weight: 700; }
+.dim-tag__name { font-size: 11px; font-weight: 500; color: var(--color-brass-light); }
+.dim-tag__value { font-family: var(--font-display); font-size: 12px; font-weight: 700; }
 
-/* Сонгогдсон карт: зүүн ирмэгт шар «ирмэг наалт» */
-.edge-on { box-shadow: inset 6px 0 0 var(--color-tape); }
+/* Сонгогдсон карт: зүүн ирмэгт гууль «ирмэг наалт» */
+.edge-on { box-shadow: inset 5px 0 0 var(--color-brass); }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -63,6 +62,8 @@ input[type=number] { -moz-appearance: textfield; }
   from { opacity: 0.4; transform: translateY(3px); }
   to { opacity: 1; transform: none; }
 }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-up { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
