@@ -90,7 +90,7 @@ function kitchenItems(cfg, P, pick) {
       { id: 'backsplash', label: 'Хормогч', amount: k.cabLen * pick(P.backsplashPerM[cfg.backsplash] ?? [0, 0]) },
       {
         id: 'extras',
-        label: 'Угаалтуур, нэмэлт',
+        label: 'Угаалтуур, тоноглол',
         amount: Object.entries(cfg.extras).reduce((s, [id, on]) => s + (on ? pick(P.kitchenExtras[id] ?? [0, 0]) : 0), 0),
       },
     ],

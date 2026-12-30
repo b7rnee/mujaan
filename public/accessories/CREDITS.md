@@ -5,9 +5,11 @@
 | Файл | Зурагчин | Эх сурвалж |
 |---|---|---|
 | sink.jpg | Henry Kobutra | https://unsplash.com/photos/a-sink-with-a-faucet-n8PYmwR6hf4 |
-| trash.jpg | SHVETS production | https://www.pexels.com/photo/person-putting-an-organic-bin-inside-a-cabinet-7512975/ |
-| dryer.jpg | Bilguun Gantumur | https://www.pexels.com/photo/neatly-arranged-kitchen-cabinet-with-clean-dishes-38310828/ |
-| cutlery.jpg | Bilguun Gantumur | https://www.pexels.com/photo/organized-cutlery-in-kitchen-drawer-38310810/ |
+| trash.jpg | Эзэмшигчийн өгсөн зураг (2026-12-30) | — |
+| dryer.jpg | Эзэмшигчийн өгсөн зураг (2026-12-30) | — |
+| cutlery.jpg | Эзэмшигчийн өгсөн зураг (2026-12-30) | — |
 | lift.jpg | RDNE Stock project | https://www.pexels.com/photo/a-woman-putting-a-plate-inside-the-hanging-cabinet-5591644/ |
-| corner.jpg | Janay Peters | https://unsplash.com/photos/kitchen-corner-with-open-cabinets-and-decorations-2l1FKmLkT0Y |
+| corner.jpg | Эзэмшигчийн өгсөн зураг (2026-12-30) | — |
 | led.jpg | Zahraa Hassan | https://unsplash.com/photos/kitchen-sink-area-illuminated-by-under-cabinet-lighting-QiEhyhGygng |
+| pans.jpg | Эзэмшигчийн өгсөн зураг (2026-12-30) | — |
+| spice.jpg | Эзэмшигчийн өгсөн зураг (2026-12-30) | — |

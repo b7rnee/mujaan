@@ -168,7 +168,7 @@ export function getSteps(type, cfg, set) {
         ),
       },
       {
-        title: 'Нэмэлт',
+        title: 'Тоноглол',
         body: (
           <>
             <Section title="Ухаалаг тоноглол" hint="Дарж нэмнэ">
@@ -210,7 +210,7 @@ export function getSteps(type, cfg, set) {
         ),
       },
       {
-        title: 'Нэмэлт',
+        title: 'Тоноглол',
         body: (
           <>
             <Section title="Нэмэлт зүйлс">
@@ -255,7 +255,7 @@ export function getSteps(type, cfg, set) {
     },
     { title: 'Загвар', body: <StylePanel type={type} cfg={cfg} set={set} /> },
     {
-      title: 'Нэмэлт',
+      title: 'Тоноглол',
       body: (
         <>
           <Section title="Дотор тал">

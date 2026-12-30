@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { calcPrice, formatMnt, wallsCm, sheetsFor } from './pricing.js'
 import { kitchenLayout, kitchenQuantities } from './layout/kitchen.js'
-import { DEFAULTS, TYPES, BOARDS } from './options.js'
+import { DEFAULTS, TYPES, BOARDS, KITCHEN_EXTRAS } from './options.js'
+import { PRICES } from './prices.js'
 
 // Эзэмшигчийн бодит гал тогоо: Г хэлбэр 190×150, тааз 270 см, Евро хавтан → 5.5 сая төлсөн
 // (290k×2 Евро, 160k×1 ДСП, 110k×7 box, оргалит 2×75k, зүсвэр 1.2M, угсралт 1.2M, эд анги 700k)
@@ -141,5 +142,19 @@ describe('helpers', () => {
     expect(formatMnt(7_200_000)).toBe('7.2 сая')
     expect(formatMnt(12_400_000)).toBe('12 сая')
     expect(formatMnt(450_000)).toBe('450 мянга')
+  })
+})
+
+describe('kitchen fittings (тоноглол)', () => {
+  const extrasAmount = (extras) => calcPrice('kitchen', { ...DEFAULTS.kitchen, extras }).items.find((i) => i.id === 'extras').amount
+  it('pan rack and spice pull-out are offered and priced', () => {
+    const ids = KITCHEN_EXTRAS.map((e) => e.id)
+    expect(ids).toEqual(expect.arrayContaining(['pans', 'spice']))
+    const base = extrasAmount({ ...DEFAULTS.kitchen.extras })
+    expect(extrasAmount({ ...DEFAULTS.kitchen.extras, pans: true })).toBeGreaterThan(base)
+    expect(extrasAmount({ ...DEFAULTS.kitchen.extras, spice: true })).toBeGreaterThan(base)
+  })
+  it('every offered fitting has a price', () => {
+    for (const e of KITCHEN_EXTRAS) expect(PRICES.kitchenExtras[e.id], e.id).toBeDefined()
   })
 })
