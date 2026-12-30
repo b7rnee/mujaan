@@ -197,6 +197,7 @@ export function getSteps(type, cfg, set) {
           <>
             <Section title="Нэмэлт зүйлс">
               <Counter label="Шургуулга" hint="Доод тавиурт" value={cfg.drawers} onChange={(v) => set({ drawers: v })} max={6} />
+              <Toggle label="LED гэрэл" hint="Тавиурын доор зөөлөн гэрэл" checked={cfg.led} onChange={(v) => set({ led: v })} />
             </Section>
             <Services cfg={cfg} set={set} />
           </>
@@ -237,6 +238,7 @@ export function getSteps(type, cfg, set) {
         <>
           <Section title="Дотор тал">
             <Counter label="Шургуулга" hint="Доод хэсэгт татдаг шургуулга" value={cfg.drawers} onChange={(v) => set({ drawers: v })} max={9} />
+            <Toggle label="LED гэрэл" hint="Дотор талд асдаг гэрэл" checked={cfg.led} onChange={(v) => set({ led: v })} />
           </Section>
           <Services cfg={cfg} set={set} />
         </>

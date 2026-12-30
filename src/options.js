@@ -84,6 +84,7 @@ export const BACKSPLASHES = [
 
 export const KITCHEN_EXTRAS = [
   { id: 'sink', label: 'Угаалтуур + холигч', hint: 'Ган угаалтуур, холигч' },
+  { id: 'led', label: 'LED гэрэл', hint: 'Дээд шүүгээний доор' },
   { id: 'cargo', label: 'Карго сагс', hint: 'Сунадаг нарийн тавиур' },
   { id: 'trash', label: 'Хогийн сав', hint: 'Татуургатай' },
 ]
@@ -117,21 +118,21 @@ export const DEFAULTS = {
     shape: 'L', A: 300, B: 200, C: 200, H: 270, island: false, islandLen: 160,
     uppers: 'tall', facade: 'ru_dsp', facadeColor: 'white', upperFacade: 'ru_dsp', upperColor: 'white',
     countertop: 'ldsp', counterColor: 'concrete', backsplash: 'tile',
-    extras: { sink: true, cargo: false, trash: false },
+    extras: { sink: true, led: false, cargo: false, trash: false },
   },
   wardrobe: {
     ...COMMON,
-    W: 240, H: 250, D: 60, doors: 'sliding', mirror: true, drawers: 2,
+    W: 240, H: 250, D: 60, doors: 'sliding', mirror: true, drawers: 2, led: false,
     facade: 'ru_dsp', facadeColor: 'white',
   },
   hallway: {
     ...COMMON,
-    W: 160, H: 220, D: 40, doors: 'hinged', mirror: true, drawers: 0, bench: true,
+    W: 160, H: 220, D: 40, doors: 'hinged', mirror: true, drawers: 0, led: false, bench: true,
     facade: 'ru_dsp', facadeColor: 'oak',
   },
   tv: {
     ...COMMON,
-    W: 300, H: 260, layout: 'full', panel: true, drawers: 2,
+    W: 300, H: 260, layout: 'full', panel: true, drawers: 2, led: false,
     facade: 'hansol', facadeColor: 'greyMatt',
   },
 }

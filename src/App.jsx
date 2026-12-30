@@ -5,7 +5,7 @@ import {
 } from './options.js'
 import { calcPrice, formatMnt } from './pricing.js'
 import { getSteps } from './steps.jsx'
-import { Shell, SceneButton, TypePicker, StepNav, StepButtons, PriceBar, Summary, SceneLoading } from './AppView.jsx'
+import { Shell, SceneButton, TypePicker, StepNav, ActionBar, Summary, SceneLoading } from './AppView.jsx'
 
 const Scene = lazy(() => import('./three/Scene.jsx'))
 
@@ -64,14 +64,13 @@ export default function App() {
   const [open, setOpen] = useState(false)
   const [toast, setToast] = useState('')
   const glRef = useRef(null)
-  const panelRef = useRef(null)
+  const scrollRef = useRef(null)
 
   const { type } = state
   const cfg = state.cfgs[type]
   const set = (patch) => setState((s) => ({ ...s, cfgs: { ...s.cfgs, [type]: { ...s.cfgs[type], ...patch } } }))
   const steps = getSteps(type, cfg, set)
   const price = useMemo(() => calcPrice(type, cfg), [type, cfg])
-  const typeLabel = byId(TYPES, type).label
   const priceTitle = `${byId(TYPES, type).gen} ойролцоо үнэ`
   const atSummary = step >= steps.length
 
@@ -87,7 +86,7 @@ export default function App() {
 
   const goStep = (i) => {
     setStep(i)
-    panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const pickType = (id) => {
     setState((s) => ({ ...s, type: id }))
@@ -106,7 +105,6 @@ export default function App() {
       /* хэрэглэгч цуцалсан */
     }
   }
-
 
   // 3D зураг + үнийг нэг зураг болгож татна: Facebook группэд шууд тавихад зориулсан
   const download = () => {
@@ -153,6 +151,7 @@ export default function App() {
 
   return (
     <Shell
+      scrollRef={scrollRef}
       scene={
         <Suspense fallback={<SceneLoading />}>
           <Scene type={type} cfg={cfg} open={open} glRef={glRef} />
@@ -169,27 +168,28 @@ export default function App() {
         </>
       }
       panel={
-        <div ref={panelRef} className="scroll-mt-[46dvh] px-4 pb-44 pt-5 sm:px-6 lg:scroll-mt-0 lg:pb-40">
-          <h1 className="mb-4 font-display text-[1.55rem] font-bold leading-tight">Юу хийлгэх вэ?</h1>
+        <div className="px-4 pb-8 pt-3 lg:px-6 lg:pt-6">
+          <h1 className="mb-3 hidden font-display text-[1.45rem] font-bold leading-tight lg:block">Юу хийлгэх вэ?</h1>
           <TypePicker types={TYPES} value={type} onChange={pickType} />
           <StepNav titles={titles} current={Math.min(step, steps.length)} onPick={goStep} />
-          <div key={`${type}-${step}`} className="mt-6 animate-[settle_.25s_ease] space-y-7">
-            {atSummary ? (
-              <Summary price={price} title={priceTitle} onShare={share} onDownload={download} />
-            ) : (
-              steps[step].body
-            )}
+          <div key={`${type}-${step}`} className="mt-5 animate-[settle_.25s_ease] space-y-6">
+            {atSummary ? <Summary price={price} title={priceTitle} onDownload={download} /> : steps[step].body}
           </div>
-          <StepButtons
-            step={step}
-            last={step === steps.length - 1}
-            atSummary={atSummary}
-            onBack={() => goStep(step - 1)}
-            onNext={() => goStep(step + 1)}
-          />
         </div>
       }
-      priceBar={<PriceBar price={price} title={priceTitle} onClick={() => goStep(steps.length)} />}
+      actionBar={
+        <ActionBar
+          price={price}
+          title={priceTitle}
+          canBack={step > 0}
+          atSummary={atSummary}
+          last={step === steps.length - 1}
+          onBack={() => goStep(step - 1)}
+          onNext={() => goStep(step + 1)}
+          onPrice={() => goStep(steps.length)}
+          onShare={share}
+        />
+      }
       toast={toast}
     />
   )

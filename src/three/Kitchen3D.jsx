@@ -1,4 +1,4 @@
-import { Box, Front, Handle, T, lookOf, lookOfHex } from './parts.jsx'
+import { Box, Front, Handle, LedStrip, T, lookOf, lookOfHex } from './parts.jsx'
 import { boardOf, byId, COUNTERTOPS, COUNTER_COLORS } from '../options.js'
 import { kitchenLayout, D, PL, BODY, LOW, UP_Y, UP_D } from '../layout/kitchen.js'
 
@@ -77,7 +77,7 @@ function LowerRun({ run, look, top }) {
   )
 }
 
-function UpperRun({ run, look, uh }) {
+function UpperRun({ run, look, uh, led }) {
   if (!run.upper.length) return null
   const len = run.upper.reduce((s, m) => s + m.w, 0)
   return (
@@ -90,6 +90,7 @@ function UpperRun({ run, look, uh }) {
           <Front key={i} x0={m.x0} y0={UP_Y} w={m.w} h={uh} z={UP_D} look={look} handle="bottom" />
         ),
       )}
+      {led && <LedStrip len={len} y={UP_Y - 0.006} z={UP_D - 0.05} />}
     </group>
   )
 }
@@ -138,7 +139,7 @@ export function Kitchen3D({ cfg }) {
       {layout.runs.map((run) => (
         <group key={run.key}>
           <LowerRun run={run} look={lower} top={top} />
-          <UpperRun run={run} look={upper} uh={layout.upperH} />
+          <UpperRun run={run} look={upper} uh={layout.upperH} led={cfg.extras.led} />
           <Backsplash run={run} kind={cfg.backsplash} top={top} hasUppers={layout.upperH > 0} />
         </group>
       ))}
@@ -153,8 +154,8 @@ export function kitchenScene(cfg) {
   // Хэмжээсийн шугам шүүгээний гадна талд: хана бүрийн дээгүүр, арлын өмнө шалан дээр
   const y = top + 0.16
   const up = [0, 0.08, 0]
-  const dims = [{ tag: 'А', text: `${cfg.A} см`, from: [0, y, 0.04], to: [l.A, y, 0.04], tick: up }]
-  if (cfg.shape !== 'I') dims.push({ tag: 'Б', text: `${cfg.B} см`, from: [0.04, y, 0], to: [0.04, y, l.B], tick: up })
+  const dims = [{ tag: 'А', text: `${cfg.A} см`, from: [0, y, 0.04], to: [l.A, y, 0.04], tick: up, at: 0.62 }]
+  if (cfg.shape !== 'I') dims.push({ tag: 'Б', text: `${cfg.B} см`, from: [0.04, y, 0], to: [0.04, y, l.B], tick: up, at: 0.6 })
   if (cfg.shape === 'U') dims.push({ tag: 'В', text: `${cfg.C} см`, from: [l.A - 0.04, y, 0], to: [l.A - 0.04, y, l.C], tick: up })
   if (l.island) {
     const x0 = l.A / 2 - l.island.len / 2

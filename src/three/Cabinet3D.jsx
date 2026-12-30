@@ -1,4 +1,4 @@
-import { Box, Front, HingedDoor, Clothes, Handle, T, MIRROR, INSIDE, lookOf } from './parts.jsx'
+import { Box, Front, HingedDoor, Clothes, Handle, LedStrip, T, MIRROR, INSIDE, lookOf } from './parts.jsx'
 import { boardOf } from '../options.js'
 import { closetLayout, PL } from '../layout/cabinet.js'
 
@@ -85,6 +85,7 @@ export function Cabinet3D({ cfg, type, open }) {
       <Box p={[bodyW / 2, PL + T / 2, D / 2]} s={[bodyW, T, D]} look={INSIDE} />
       {interior}
       {doors}
+      {cfg.led && <LedStrip len={bodyW} y={H - T - 0.006} z={D - 0.06} intensity={3} />}
       {l.bench && <Bench x0={bodyW} w={l.benchW} H={H} D={D} look={look} mirror={cfg.mirror} />}
     </group>
   )

@@ -98,7 +98,7 @@ function DimLines({ dims }) {
   )
 }
 
-const midpoint = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
+const along = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 
 // Хэмжээний шошго: 3D цэгийг дэлгэц рүү буулгаж, Canvas-ын дээрх div-ийг хөдөлгөнө
 // (drei <Html> эхний шошгоны агуулгыг хоосон гаргадаг тул өөрсдөө зурна)
@@ -136,7 +136,7 @@ export default function Scene({ type, cfg, open, glRef }) {
   const frameKey = `${type}|${cfg.shape ?? ''}|${cfg.island ?? ''}|${Math.round((info.maxX - info.minX) * 2)}|${Math.round(info.maxZ * 2)}|${Math.round(info.height * 2)}`
   const cx = (info.minX + info.maxX) / 2
   const labelRefs = useRef([])
-  const labels = useMemo(() => info.dims.map((d) => ({ tag: d.tag, text: d.text, pos: midpoint(d.from, d.to) })), [info])
+  const labels = useMemo(() => info.dims.map((d) => ({ tag: d.tag, text: d.text, pos: along(d.from, d.to, d.at ?? 0.5) })), [info])
   return (
     <div className="relative h-full w-full">
       <Canvas

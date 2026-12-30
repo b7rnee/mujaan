@@ -110,6 +110,7 @@ function cabinetItems(type, cfg, P, pick) {
       hardwareItem(q, P),
       { id: 'mirror', label: 'Толь', amount: q.mirror * pick(P.mirrorPerM2) },
       { id: 'panel', label: 'Модон рейк хавтан', amount: (q.panel ?? 0) * pick(P.slatPanelPerM2) },
+      { id: 'led', label: 'LED гэрэл', amount: q.ledLen * pick(P.ledPerM) },
       { id: 'bench', label: 'Суудлын дэр', amount: type === 'hallway' && cfg.bench ? pick(P.bench) : 0 },
     ],
   }

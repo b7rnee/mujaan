@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
 import { colorOf } from '../options.js'
 
 export const T = 0.018 // хавтангийн зузаан (м)
@@ -70,6 +71,23 @@ export function Box({ p, s, look, c, r = 0.55, m = 0, e, ei = 0, opacity, cast =
         opacity={opacity ?? 1}
       />
     </mesh>
+  )
+}
+
+RectAreaLightUniformsLib.init()
+
+// LED: нарийн цагаан-дулаан тууз + доош тусдаг зөөлөн гэрэл (хэт шар биш, бодит LED шиг)
+// Локал координатад: x = 0..len, гэрэл y түвшинд, z гүнд.
+export function LedStrip({ len, y, z, intensity = 4 }) {
+  const w = Math.max(0.05, len - 0.04)
+  return (
+    <group>
+      <mesh position={[len / 2, y, z]}>
+        <boxGeometry args={[w, 0.006, 0.012]} />
+        <meshBasicMaterial color="#fff7ea" toneMapped={false} />
+      </mesh>
+      <rectAreaLight position={[len / 2, y - 0.008, z]} rotation={[-Math.PI / 2, 0, 0]} width={w} height={0.1} intensity={intensity} color="#ffe6c4" />
+    </group>
   )
 }
 
