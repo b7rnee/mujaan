@@ -138,9 +138,8 @@ function Island({ island, A, look, top }) {
 
 export function Kitchen3D({ cfg }) {
   const layout = kitchenLayout(cfg)
-  const rough = boardOf(cfg.facade).rough
-  const lower = lookOf(cfg.facadeColor, rough)
-  const upper = lookOf(cfg.upperColor, rough)
+  const lower = lookOf(cfg.facadeColor, boardOf(cfg.facade).rough)
+  const upper = lookOf(cfg.upperColor, boardOf(cfg.upperFacade ?? cfg.facade).rough)
   const ctop = byId(COUNTERTOPS, cfg.countertop)
   const cc = byId(COUNTER_COLORS, cfg.counterColor)
   const top = { ct: ctop.thick, look: lookOfHex(cc.hex, ctop.rough, cc.wood) }

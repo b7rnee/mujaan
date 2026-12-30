@@ -17,20 +17,42 @@ export function wallsCm(cfg) {
 }
 
 // pick(): [хямд, үнэтэй] хүрээнээс аль нэгийг сонгоно
-function boardItems(q, cfg, P, pick, { twoTone = false, upperFront = 0 } = {}) {
-  const board = P.boards[cfg.facade]
-  const name = boardOf(cfg.facade).label
-  const lowerSheets = twoTone
-    ? sheetsFor(q.front, board.sheet, P.facadeWaste) + sheetsFor(upperFront, board.sheet, P.facadeWaste)
-    : sheetsFor(q.front + upperFront, board.sheet, P.facadeWaste)
+// Нүүрний хавтанг (хавтан, өнгө) хос бүрээр тоолно: доод ДСП + дээд Hansol бол тус тусдаа хавтан
+// fronts: [{ part: 'lower' | 'upper', board, color, area }]
+function facadeItems(fronts, P, pick) {
+  const groups = new Map()
+  for (const f of fronts.filter((f) => f.area > 0)) {
+    const key = `${f.board}|${f.color}`
+    const g = groups.get(key) ?? { board: f.board, area: 0, parts: [] }
+    g.area += f.area
+    g.parts.push(f.part)
+    groups.set(key, g)
+  }
+  const single = groups.size <= 1
+  const part = { lower: 'доод', upper: 'дээд' }
+  return [...groups.values()].map((g) => {
+    const n = sheetsFor(g.area, P.boards[g.board].sheet, P.facadeWaste)
+    const name = boardOf(g.board).label
+    return {
+      id: single ? 'facade' : `facade-${g.parts[0]}`,
+      label: single ? `${name} (хаалга) × ${n}` : `${name} (${g.parts.map((p) => part[p]).join(', ')}) × ${n}`,
+      amount: n * pick(P.boards[g.board].price),
+      sheets: n,
+    }
+  })
+}
+
+function boardItems(q, cfg, P, pick, fronts) {
+  const facades = facadeItems(fronts ?? [{ part: 'lower', board: cfg.facade, color: cfg.facadeColor, area: q.front }], P, pick)
+  const facadeSheets = facades.reduce((s, f) => s + f.sheets, 0)
   const boxSheets = sheetsFor(q.carcass, P.box.sheet, P.carcassWaste)
   const backSheets = sheetsFor(q.back, P.back.sheet)
   const decor = q.decor ?? 0
-  const cutSheets = lowerSheets + boxSheets + decor
+  const cutSheets = facadeSheets + boxSheets + decor
   return {
     cutSheets,
     items: [
-      { id: 'facade', label: `${name} (хаалга) × ${lowerSheets}`, amount: lowerSheets * pick(board.price) },
+      ...facades.map(({ sheets, ...item }) => item), // eslint-disable-line no-unused-vars
       ...(decor ? [{ id: 'decor', label: `Хажуу хавтан, цоколь × ${decor}`, amount: decor * pick(P.boards.ru_dsp.price) }] : []),
       { id: 'box', label: `Корпусын хавтан × ${boxSheets}`, amount: boxSheets * pick(P.box.price) },
       { id: 'back', label: `Оргалит (ар тал) × ${backSheets}`, amount: backSheets * pick(P.back.price) },
@@ -52,8 +74,10 @@ function kitchenItems(cfg, P, pick) {
   const layout = kitchenLayout(cfg)
   const k = kitchenQuantities(layout)
   const q = { front: k.lowerFront, carcass: k.carcass, back: k.back, decor: P.decorSheets + (cfg.island ? 1 : 0) }
-  const twoTone = cfg.uppers !== 'none' && cfg.upperColor !== cfg.facadeColor
-  const boards = boardItems(q, cfg, P, pick, { twoTone, upperFront: k.upperFront })
+  const boards = boardItems(q, cfg, P, pick, [
+    { part: 'lower', board: cfg.facade, color: cfg.facadeColor, area: k.lowerFront },
+    { part: 'upper', board: cfg.upperFacade ?? cfg.facade, color: cfg.upperColor, area: k.upperFront },
+  ])
   const assemblyM = (wallsCm(cfg) / 100 - (cfg.fridge ? SPECIAL : 0)) + (layout.island ? layout.island.len : 0)
   return {
     labour: [

@@ -10,7 +10,7 @@ import { Shell, SceneButton, TypePicker, StepNav, StepButtons, PriceBar, Summary
 const Scene = lazy(() => import('./three/Scene.jsx'))
 
 const ENUMS = {
-  shape: SHAPES, uppers: UPPERS, facade: BOARDS, countertop: COUNTERTOPS,
+  shape: SHAPES, uppers: UPPERS, facade: BOARDS, upperFacade: BOARDS, countertop: COUNTERTOPS,
   counterColor: COUNTER_COLORS, backsplash: BACKSPLASHES, hardware: HARDWARE, doors: DOORS, layout: TV_LAYOUTS,
 }
 
@@ -32,7 +32,11 @@ function sanitize(type, raw) {
     } else out[k] = v
   }
   out.facadeColor = validColor(out.facade, out.facadeColor)
-  if ('upperColor' in out) out.upperColor = validColor(out.facade, out.upperColor)
+  if ('upperFacade' in out) {
+    // Дээд хавтангүй хуучин холбоос: доодтой ижил хавтан
+    if (!BOARDS.some((b) => b.id === raw.upperFacade)) out.upperFacade = out.facade
+    out.upperColor = validColor(out.upperFacade, out.upperColor)
+  }
   return out
 }
 

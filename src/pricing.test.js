@@ -8,7 +8,7 @@ import { DEFAULTS, TYPES, BOARDS } from './options.js'
 const OWNER_KITCHEN = {
   ...DEFAULTS.kitchen,
   shape: 'L', A: 190, B: 150, H: 270, uppers: 'tall', fridge: false, island: false,
-  facade: 'euro', facadeColor: 'white', upperColor: 'white',
+  facade: 'euro', facadeColor: 'white', upperFacade: 'euro', upperColor: 'white',
   countertop: 'ldsp', backsplash: 'none', hardware: 'basic',
   extras: { sink: true, led: false, cargo: false, trash: false },
 }
@@ -33,6 +33,23 @@ describe('owner kitchen calibration', () => {
   it('real price 5.5M falls inside the shown range', () => {
     expect(r.low).toBeLessThanOrEqual(5_500_000)
     expect(r.high).toBeGreaterThanOrEqual(5_500_000)
+  })
+})
+
+describe('mixed boards (lower ДСП + upper Hansol)', () => {
+  const mixed = { ...OWNER_KITCHEN, facade: 'ru_dsp', facadeColor: 'white', upperFacade: 'hansol', upperColor: 'whiteMatt' }
+  it('prices each board separately', () => {
+    const items = calcPrice('kitchen', mixed).items
+    expect(items.find((i) => i.id === 'facade-lower').label).toContain('Орос ДСП (доод)')
+    expect(items.find((i) => i.id === 'facade-upper').label).toContain('Hansol МДФ матт (дээд)')
+  })
+  it('no upper board when there are no upper cabinets', () => {
+    const items = calcPrice('kitchen', { ...mixed, uppers: 'none' }).items
+    expect(items.some((i) => i.id === 'facade-upper')).toBe(false)
+  })
+  it('same board and colour stays one group', () => {
+    const items = calcPrice('kitchen', { ...OWNER_KITCHEN, upperFacade: 'euro' }).items
+    expect(items.some((i) => i.id === 'facade')).toBe(true)
   })
 })
 
@@ -67,7 +84,7 @@ describe('kitchen layout', () => {
     expect(two.total).toBeGreaterThanOrEqual(same.total)
   })
   it('more expensive board = higher price', () => {
-    const totals = BOARDS.map((b) => calcPrice('kitchen', { ...OWNER_KITCHEN, facade: b.id }).total)
+    const totals = BOARDS.map((b) => calcPrice('kitchen', { ...OWNER_KITCHEN, facade: b.id, upperFacade: b.id }).total)
     expect(totals[0]).toBeLessThan(totals[2])
   })
   it('quantities are positive', () => {

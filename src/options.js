@@ -121,7 +121,7 @@ export const DEFAULTS = {
   kitchen: {
     ...COMMON,
     shape: 'L', A: 300, B: 200, C: 200, H: 270, island: false, islandLen: 160,
-    uppers: 'tall', facade: 'ru_dsp', facadeColor: 'white', upperColor: 'white',
+    uppers: 'tall', facade: 'ru_dsp', facadeColor: 'white', upperFacade: 'ru_dsp', upperColor: 'white',
     countertop: 'ldsp', counterColor: 'concrete', backsplash: 'tile', fridge: true,
     extras: { sink: true, led: false, cargo: false, trash: false },
   },
