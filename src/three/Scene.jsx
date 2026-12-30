@@ -31,7 +31,7 @@ function CameraRig({ info, frameKey }) {
     const aspect = size.width / size.height
     const fitH = info.height / 2 / tanHalf
     const fitW = (Math.max(w, info.maxZ) * 1.1) / 2 / (tanHalf * aspect)
-    const dist = Math.max(fitH, fitW) * 1.28 + info.maxZ * 0.35
+    const dist = Math.max(fitH, fitW) * 1.1 + info.maxZ * 0.3
     goal.current.target.set(cx, info.height * 0.5, info.maxZ * 0.45)
     goal.current.pos.set(cx + dist * 0.36, info.height * 0.5 + dist * 0.28, info.maxZ * 0.45 + dist)
     timeLeft.current = FRAME_SECONDS
@@ -74,6 +74,48 @@ function Room({ info }) {
       </mesh>
     </group>
   )
+}
+
+// PDF-д зориулж 4 талаас зураг авна: түр камераар зурж, тэр даруй уншаад буцааж сэргээнэ.
+// (preserveDrawingBuffer-гүй тул render хийсэн даруйдаа toDataURL дуудна)
+const VIEW_W = 1200
+const VIEW_H = 840
+function Capturer({ captureRef, info }) {
+  const { gl, scene, camera } = useThree()
+  useEffect(() => {
+    if (!captureRef) return
+    captureRef.current = () => {
+      const prevSize = gl.getSize(new THREE.Vector2())
+      const prevRatio = gl.getPixelRatio()
+      gl.setPixelRatio(1)
+      gl.setSize(VIEW_W, VIEW_H, false)
+      const cam = new THREE.PerspectiveCamera(35, VIEW_W / VIEW_H, 0.05, 80)
+      const cx = (info.minX + info.maxX) / 2
+      const w = info.maxX - info.minX
+      const target = new THREE.Vector3(cx, info.height * 0.42, info.maxZ * 0.45)
+      const tanHalf = Math.tan((35 / 2) * (Math.PI / 180))
+      const fitH = info.height / 2 / tanHalf
+      const fitW = (Math.max(w, info.maxZ) * 1.1) / 2 / (tanHalf * (VIEW_W / VIEW_H))
+      const d = Math.max(fitH, fitW) * 1.12 + info.maxZ * 0.5
+      const views = [
+        ['Урдаас', [cx, target.y + d * 0.12, target.z + d]],
+        ['Зүүн талаас', [cx - d * 0.55, target.y + d * 0.26, target.z + d * 0.85]],
+        ['Баруун талаас', [cx + d * 0.55, target.y + d * 0.26, target.z + d * 0.85]],
+        ['Дээрээс', [cx, target.y + d * 1.05, target.z + d * 0.32]],
+      ]
+      const shots = views.map(([label, p]) => {
+        cam.position.set(p[0], p[1], p[2])
+        cam.lookAt(target)
+        gl.render(scene, cam)
+        return { label, src: gl.domElement.toDataURL('image/jpeg', 0.92), w: VIEW_W, h: VIEW_H }
+      })
+      gl.setPixelRatio(prevRatio)
+      gl.setSize(prevSize.x, prevSize.y, false)
+      gl.render(scene, camera)
+      return shots
+    }
+  }, [gl, scene, camera, info, captureRef])
+  return null
 }
 
 // Хэмжээсийн шугам: from → to, хоёр үзүүрт нь tick чиглэлд богино зураас (архитектурын зураг шиг)
@@ -131,22 +173,21 @@ function LabelLayer({ labels, refs }) {
   )
 }
 
-export default function Scene({ type, cfg, open, glRef }) {
+export default function Scene({ type, cfg, open, captureRef }) {
   const info = useMemo(() => sceneInfo(type, cfg), [type, cfg])
   const frameKey = `${type}|${cfg.shape ?? ''}|${cfg.island ?? ''}|${Math.round((info.maxX - info.minX) * 2)}|${Math.round(info.maxZ * 2)}|${Math.round(info.height * 2)}`
   const cx = (info.minX + info.maxX) / 2
   const labelRefs = useRef([])
   const labels = useMemo(() => info.dims.map((d) => ({ tag: d.tag, text: d.text, pos: along(d.from, d.to, d.at ?? 0.5) })), [info])
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full select-none [-webkit-touch-callout:none]" onContextMenu={(e) => e.preventDefault()}>
       <Canvas
         shadows
         dpr={[1, 2]}
         camera={{ position: [cx + 3, 2.6, 6], fov: 38, near: 0.05, far: 60 }}
-        gl={{ preserveDrawingBuffer: true, antialias: true }}
+        gl={{ antialias: true }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.NeutralToneMapping
-          if (glRef) glRef.current = gl
         }}
       >
         <color attach="background" args={[BG]} />
@@ -191,6 +232,7 @@ export default function Scene({ type, cfg, open, glRef }) {
           maxAzimuthAngle={1.35}
         />
         <CameraRig info={info} frameKey={frameKey} />
+        <Capturer captureRef={captureRef} info={info} />
       </Canvas>
       <LabelLayer labels={labels} refs={labelRefs} />
     </div>

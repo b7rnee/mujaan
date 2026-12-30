@@ -5,7 +5,8 @@ import {
 } from './options.js'
 import { calcPrice, formatMnt } from './pricing.js'
 import { getSteps } from './steps.jsx'
-import { Shell, SceneButton, TypePicker, StepNav, ActionBar, Summary, SceneLoading } from './AppView.jsx'
+import { Shell, TopBar, TypeSheet, SceneButton, StepNav, ActionBar, Summary, SceneLoading } from './AppView.jsx'
+import { describe } from './specs.js'
 
 const Scene = lazy(() => import('./three/Scene.jsx'))
 
@@ -62,8 +63,10 @@ export default function App() {
   })
   const [step, setStep] = useState(0)
   const [open, setOpen] = useState(false)
+  const [typeSheet, setTypeSheet] = useState(false)
+  const [busy, setBusy] = useState(false)
   const [toast, setToast] = useState('')
-  const glRef = useRef(null)
+  const captureRef = useRef(null)
   const scrollRef = useRef(null)
 
   const { type } = state
@@ -80,7 +83,7 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return
-    const t = setTimeout(() => setToast(''), 2200)
+    const t = setTimeout(() => setToast(''), 2400)
     return () => clearTimeout(t)
   }, [toast])
 
@@ -92,6 +95,7 @@ export default function App() {
     setState((s) => ({ ...s, type: id }))
     setStep(0)
     setOpen(false)
+    setTypeSheet(false)
   }
 
   const share = async () => {
@@ -106,91 +110,69 @@ export default function App() {
     }
   }
 
-  // 3D зураг + үнийг нэг зураг болгож татна: Facebook группэд шууд тавихад зориулсан
-  const download = () => {
-    const gl = glRef.current
-    if (!gl) return
-    const src = gl.domElement
-    const img = new Image()
-    img.onload = () => {
-      const w = 1200
-      const h = Math.round((src.height / src.width) * w)
-      const band = 190
-      const c = document.createElement('canvas')
-      c.width = w
-      c.height = h + band
-      const x = c.getContext('2d')
-      x.drawImage(img, 0, 0, w, h)
-      x.fillStyle = '#1f3d36'
-      x.fillRect(0, h, w, band)
-      x.fillStyle = '#dcbc84'
-      x.fillRect(0, h, w, 18)
-      x.fillStyle = '#1f3d36'
-      for (let t = 0; t < w; t += 12) x.fillRect(t, h, t % 60 === 0 ? 3 : 1.5, t % 60 === 0 ? 16 : 9)
-      x.fillStyle = 'rgba(255,255,255,.7)'
-      x.font = '500 30px "Golos Text", sans-serif'
-      x.fillText(priceTitle, 48, h + 74)
-      x.fillStyle = '#dcbc84'
-      x.font = '700 60px Unbounded, sans-serif'
-      x.fillText(`${formatMnt(price.low)} – ${formatMnt(price.high)} ₮`, 48, h + 150)
-      x.fillStyle = 'rgba(255,255,255,.55)'
-      x.font = '500 26px "Golos Text", sans-serif'
-      x.textAlign = 'right'
-      x.fillText('mujaan.vercel.app', w - 48, h + 150)
-      const a = document.createElement('a')
-      a.download = `mujaan-${type}.png`
-      a.href = c.toDataURL('image/png')
-      a.click()
-      setToast('Зураг татагдлаа')
+  // PDF: 4 талаас 3D зураг + хэмжээ, материал + үнийн задаргаа
+  const downloadPdf = async () => {
+    if (!captureRef.current || busy) return
+    setBusy(true)
+    try {
+      const { makePdf } = await import('./pdf.js')
+      await makePdf({
+        shots: captureRef.current(),
+        title: priceTitle,
+        price,
+        specs: describe(type, cfg),
+        fileName: `mujaan-${type}.pdf`,
+      })
+      setToast('PDF татагдлаа')
+    } catch {
+      setToast('PDF үүсгэж чадсангүй. Дахин оролдоно уу')
+    } finally {
+      setBusy(false)
     }
-    img.src = src.toDataURL('image/png')
   }
 
   const canOpen = type === 'wardrobe' || type === 'hallway'
   const titles = [...steps.map((s) => s.title), 'Үнэ']
 
   return (
-    <Shell
-      scrollRef={scrollRef}
-      scene={
-        <Suspense fallback={<SceneLoading />}>
-          <Scene type={type} cfg={cfg} open={open} glRef={glRef} />
-        </Suspense>
-      }
-      sceneTools={
-        <>
-          {canOpen && (
+    <>
+      <Shell
+        scrollRef={scrollRef}
+        header={<TopBar price={price} typeId={type} onPrice={() => goStep(steps.length)} onType={() => setTypeSheet(true)} />}
+        scene={
+          <Suspense fallback={<SceneLoading />}>
+            <Scene type={type} cfg={cfg} open={open} captureRef={captureRef} />
+          </Suspense>
+        }
+        sceneTools={
+          canOpen && (
             <SceneButton onClick={() => setOpen((o) => !o)} active={open}>
               {open ? 'Хаалгыг хаах' : 'Дотор нь харах'}
             </SceneButton>
-          )}
-          <SceneButton onClick={download}>Зураг татах</SceneButton>
-        </>
-      }
-      panel={
-        <div className="px-4 pb-8 pt-3 lg:px-6 lg:pt-6">
-          <h1 className="mb-3 hidden font-display text-[1.45rem] font-bold leading-tight lg:block">Юу хийлгэх вэ?</h1>
-          <TypePicker types={TYPES} value={type} onChange={pickType} />
-          <StepNav titles={titles} current={Math.min(step, steps.length)} onPick={goStep} />
-          <div key={`${type}-${step}`} className="mt-5 animate-[settle_.25s_ease] space-y-6">
-            {atSummary ? <Summary price={price} title={priceTitle} onDownload={download} /> : steps[step].body}
+          )
+        }
+        panel={
+          <div className="px-4 pb-8 pt-2 lg:px-5 lg:pt-1">
+            <StepNav titles={titles} current={Math.min(step, steps.length)} onPick={goStep} />
+            <div key={`${type}-${step}`} className="mt-4 animate-[settle_.25s_ease] space-y-6">
+              {atSummary ? <Summary price={price} title={priceTitle} busy={busy} onPdf={downloadPdf} onShare={share} /> : steps[step].body}
+            </div>
           </div>
-        </div>
-      }
-      actionBar={
-        <ActionBar
-          price={price}
-          title={priceTitle}
-          canBack={step > 0}
-          atSummary={atSummary}
-          last={step === steps.length - 1}
-          onBack={() => goStep(step - 1)}
-          onNext={() => goStep(step + 1)}
-          onPrice={() => goStep(steps.length)}
-          onShare={share}
-        />
-      }
-      toast={toast}
-    />
+        }
+        actionBar={
+          <ActionBar
+            canBack={step > 0}
+            atSummary={atSummary}
+            last={step === steps.length - 1}
+            busy={busy}
+            onBack={() => goStep(step - 1)}
+            onNext={() => goStep(step + 1)}
+            onPdf={downloadPdf}
+          />
+        }
+        toast={toast}
+      />
+      <TypeSheet open={typeSheet} types={TYPES} value={type} onPick={pickType} onClose={() => setTypeSheet(false)} />
+    </>
   )
 }

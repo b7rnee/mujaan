@@ -2,6 +2,9 @@ import { useCallback, useState } from 'react'
 import { Section, Stepper, Choice, Toggle, Counter } from './components/ui.jsx'
 import { Sheet, PickRow, OptionChips, ColorGrid } from './components/sheet.jsx'
 import { ShapeIcon } from './components/icons.jsx'
+import { AccessoryArt } from './components/accessories.jsx'
+import { PRICES } from './prices.js'
+import { formatMnt } from './pricing.js'
 import {
   SHAPES, UPPERS, BOARDS, COUNTERTOPS, COUNTER_COLORS, BACKSPLASHES,
   KITCHEN_EXTRAS, DOORS, TV_LAYOUTS, LIMITS, boardOf, byId, colorOf, colorOptions, validColor,
@@ -122,7 +125,7 @@ export function getSteps(type, cfg, set) {
             <Section title="Гал тогоо хэдэн хана эзлэх вэ?">
               <Choice options={SHAPES} value={cfg.shape} onChange={(v) => set({ shape: v })} cols={3} icon={(id, on) => <ShapeIcon id={id} on={on} />} />
             </Section>
-            <Toggle label="Арал ширээ" hint="Голд нь тусдаа шүүгээ-ширээ" checked={cfg.island} onChange={(v) => set({ island: v })} />
+            <Toggle label="ТЭК ширээ" hint="Голд нь тусдаа шүүгээ-ширээ" checked={cfg.island} onChange={(v) => set({ island: v })} />
           </>
         ),
       },
@@ -132,7 +135,7 @@ export function getSteps(type, cfg, set) {
           <>
             <Section title="Хананы урт" hint="Хананы нэг булангаас нөгөө булан хүртэл метрээр хэмжинэ">
               {dims('kitchen', cfg, set, walls)}
-              {cfg.island && dims('kitchen', cfg, set, [['islandLen', 'Арлын урт']])}
+              {cfg.island && dims('kitchen', cfg, set, [['islandLen', 'ТЭК ширээний урт']])}
             </Section>
             <Section title="Таазны өндөр" hint="Шалнаас тааз хүртэл. Ихэнх байранд 250–280 см">
               {dims('kitchen', cfg, set, [['H', 'Өндөр']])}
@@ -155,10 +158,12 @@ export function getSteps(type, cfg, set) {
         title: 'Нэмэлт',
         body: (
           <>
-            <Section title="Нэмэлт зүйлс">
-              {KITCHEN_EXTRAS.map((e) => (
-                <Toggle key={e.id} label={e.label} hint={e.hint} checked={cfg.extras[e.id]} onChange={(v) => set({ extras: { ...cfg.extras, [e.id]: v } })} />
-              ))}
+            <Section title="Ухаалаг тоноглол" hint="Дарж нэмнэ. Үнэ нь УБ-ын дэлгүүрүүдийн ойролцоо үнэ">
+              <div className="grid grid-cols-2 gap-2">
+                {KITCHEN_EXTRAS.map((e) => (
+                  <ExtraCard key={e.id} item={e} on={!!cfg.extras[e.id]} onToggle={() => set({ extras: { ...cfg.extras, [e.id]: !cfg.extras[e.id] } })} />
+                ))}
+              </div>
             </Section>
             <Services cfg={cfg} set={set} />
           </>
@@ -245,4 +250,34 @@ export function getSteps(type, cfg, set) {
       ),
     },
   ]
+}
+
+// «150–350 мянга ₮», сая давбал «450 мянга – 1.1 сая ₮»
+const priceRange = (lo, hi) => (hi < 1_000_000 ? `${Math.round(lo / 1000)}–${Math.round(hi / 1000)} мянга ₮` : `${formatMnt(lo)} – ${formatMnt(hi)} ₮`)
+
+// Тоноглолын карт: зураг, нэр, үнийн хүрээ. Дармагц нэмэгдэнэ/хасагдана.
+function ExtraCard({ item, on, onToggle }) {
+  const [lo, hi] = PRICES.kitchenExtras[item.id] ?? [0, 0]
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onToggle}
+      className={`relative flex flex-col items-start rounded-xl border p-2.5 text-left transition-colors ${
+        on ? 'border-pine bg-mist ring-1 ring-pine' : 'border-rule bg-sheet'
+      }`}
+    >
+      <span
+        className={`absolute right-2 top-2 grid size-6 place-items-center rounded-full text-[13px] ${
+          on ? 'bg-pine text-white' : 'border border-rule bg-sheet text-transparent'
+        }`}
+      >
+        ✓
+      </span>
+      <AccessoryArt id={item.id} className="mb-1.5 h-11 w-[4.5rem]" />
+      <span className="text-[14px] font-semibold leading-tight">{item.label}</span>
+      <span className="mt-0.5 text-[12px] leading-snug text-dust">{item.hint}</span>
+      <span className="mt-1.5 font-display text-[11.5px] font-bold text-brass-deep">{priceRange(lo, hi)}</span>
+    </button>
+  )
 }

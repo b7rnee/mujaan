@@ -10,7 +10,7 @@ const OWNER_KITCHEN = {
   shape: 'L', A: 190, B: 150, H: 270, uppers: 'tall', island: false,
   facade: 'euro', facadeColor: 'white', upperFacade: 'euro', upperColor: 'white',
   countertop: 'ldsp', backsplash: 'none',
-  extras: { sink: true, cargo: false, trash: false },
+  extras: { sink: true },
 }
 
 describe('owner kitchen calibration', () => {

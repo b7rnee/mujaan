@@ -160,7 +160,7 @@ export function kitchenScene(cfg) {
   if (l.island) {
     const x0 = l.A / 2 - l.island.len / 2
     const z = l.island.z + 0.62
-    dims.push({ tag: 'Арал', text: `${Math.round(l.island.len * 100)} см`, from: [x0, 0.02, z], to: [x0 + l.island.len, 0.02, z], tick: [0, 0, 0.08] })
+    dims.push({ tag: 'ТЭК', text: `${Math.round(l.island.len * 100)} см`, from: [x0, 0.02, z], to: [x0 + l.island.len, 0.02, z], tick: [0, 0, 0.08] })
   }
   return {
     minX: 0,

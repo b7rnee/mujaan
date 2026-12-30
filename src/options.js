@@ -82,11 +82,15 @@ export const BACKSPLASHES = [
   { id: 'glass', label: 'Хатуу шил', hint: 'Гялалзсан' },
 ]
 
+// Гал тогооны ухаалаг тоноглол: icon нь components/accessories.jsx дахь зураг
 export const KITCHEN_EXTRAS = [
   { id: 'sink', label: 'Угаалтуур + холигч', hint: 'Ган угаалтуур, холигч' },
+  { id: 'trash', label: 'Хогийн савны тоноглол', hint: 'Татдаг, 2 тасалгаатай' },
+  { id: 'dryer', label: 'Аяга таваг хатаагч', hint: 'Дээд шүүгээнд, ган' },
+  { id: 'cutlery', label: 'Шургуулганы хуваагч', hint: 'Халбага, сэрээ, хутга' },
+  { id: 'lift', label: 'Дээш өргөгддөг хаалга', hint: 'Дээд шүүгээнд, механизм' },
+  { id: 'corner', label: 'Булангийн ухаалаг тавиур', hint: 'Булан руу сунаж гардаг' },
   { id: 'led', label: 'LED гэрэл', hint: 'Дээд шүүгээний доор' },
-  { id: 'cargo', label: 'Карго сагс', hint: 'Сунадаг нарийн тавиур' },
-  { id: 'trash', label: 'Хогийн сав', hint: 'Татуургатай' },
 ]
 
 // ───────── Шкаф / коридор ─────────
@@ -118,7 +122,7 @@ export const DEFAULTS = {
     shape: 'L', A: 300, B: 200, C: 200, H: 270, island: false, islandLen: 160,
     uppers: 'tall', facade: 'ru_dsp', facadeColor: 'white', upperFacade: 'ru_dsp', upperColor: 'white',
     countertop: 'ldsp', counterColor: 'concrete', backsplash: 'tile',
-    extras: { sink: true, led: false, cargo: false, trash: false },
+    extras: { sink: true, trash: false, dryer: false, cutlery: false, lift: false, corner: false, led: false },
   },
   wardrobe: {
     ...COMMON,
