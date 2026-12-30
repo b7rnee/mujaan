@@ -248,7 +248,8 @@ function secondPage({ title, price }) {
   return c
 }
 
-export async function makePdf({ shots, title, price, specs, fileName }) {
+// PDF-ийг Blob болгож буцаана (хадгалах/хуваалцахыг savePdf хийнэ)
+export async function makePdf({ shots, title, price, specs }) {
   await Promise.all([
     document.fonts.load(`700 40px Unbounded`),
     document.fonts.load(`500 20px "Golos Text"`),
@@ -264,5 +265,27 @@ export async function makePdf({ shots, title, price, specs, fileName }) {
     if (i > 0) doc.addPage()
     doc.addImage(p.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297)
   })
-  doc.save(fileName)
+  return doc.output('blob')
+}
+
+// iPhone/Android: хуваалцах цонх («Save to Files», Telegram, Messenger…).
+// Компьютер: шууд татна. Хуваалцах цонхыг товч дарсны дараа шууд дуудах ёстой тул blob урьдчилан бэлэн байх нь чухал.
+export async function savePdf(blob, fileName) {
+  const file = new File([blob], fileName, { type: 'application/pdf' })
+  const touch = matchMedia('(pointer: coarse)').matches
+  if (touch && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: fileName })
+      return 'shared'
+    } catch (e) {
+      if (e?.name === 'AbortError') return 'cancelled'
+    }
+  }
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = fileName
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  return 'downloaded'
 }

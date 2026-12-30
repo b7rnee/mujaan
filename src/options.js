@@ -31,7 +31,7 @@ export const colorOptions = (ids) => ids.map((id) => ({ id, ...COLORS[id] }))
 // ───────── Хаалганы хавтан ─────────
 export const BOARDS = [
   {
-    id: 'ru_dsp', label: 'Орос ДСП', hint: '1 хавтан ≈ 150–180 мянга', tier: 1, rough: 0.6,
+    id: 'ru_dsp', label: 'Орос Kronospan ДСП', hint: '1 хавтан ≈ 150–180 мянга', tier: 1, rough: 0.6,
     colors: ['white', 'grey', 'oak', 'seaside', 'darkwood', 'concrete'],
   },
   {
@@ -121,7 +121,7 @@ export const DEFAULTS = {
     ...COMMON,
     shape: 'L', A: 300, B: 200, C: 200, H: 270, island: false, islandLen: 160,
     uppers: 'tall', facade: 'ru_dsp', facadeColor: 'white', upperFacade: 'ru_dsp', upperColor: 'white',
-    countertop: 'ldsp', counterColor: 'concrete', backsplash: 'tile',
+    countertop: 'ldsp', counterColor: 'concrete', backsplash: 'none',
     extras: { sink: true, trash: false, dryer: false, cutlery: false, lift: false, corner: false, led: false },
   },
   wardrobe: {

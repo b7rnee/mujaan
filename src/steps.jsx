@@ -158,7 +158,7 @@ export function getSteps(type, cfg, set) {
         title: 'Нэмэлт',
         body: (
           <>
-            <Section title="Ухаалаг тоноглол" hint="Дарж нэмнэ. Үнэ нь УБ-ын дэлгүүрүүдийн ойролцоо үнэ">
+            <Section title="Ухаалаг тоноглол" hint="Дарж нэмнэ">
               <div className="grid grid-cols-2 gap-2">
                 {KITCHEN_EXTRAS.map((e) => (
                   <ExtraCard key={e.id} item={e} on={!!cfg.extras[e.id]} onToggle={() => set({ extras: { ...cfg.extras, [e.id]: !cfg.extras[e.id] } })} />
@@ -255,29 +255,39 @@ export function getSteps(type, cfg, set) {
 // «150–350 мянга ₮», сая давбал «450 мянга – 1.1 сая ₮»
 const priceRange = (lo, hi) => (hi < 1_000_000 ? `${Math.round(lo / 1000)}–${Math.round(hi / 1000)} мянга ₮` : `${formatMnt(lo)} – ${formatMnt(hi)} ₮`)
 
-// Тоноглолын карт: зураг, нэр, үнийн хүрээ. Дармагц нэмэгдэнэ/хасагдана.
+// Тоноглолын карт: бодит зураг (public/accessories/<id>.jpg), нэр, үнэ. Зураг байхгүй бол дүрслэл.
 function ExtraCard({ item, on, onToggle }) {
   const [lo, hi] = PRICES.kitchenExtras[item.id] ?? [0, 0]
+  const [photo, setPhoto] = useState(true)
   return (
     <button
       type="button"
       aria-pressed={on}
       onClick={onToggle}
-      className={`relative flex flex-col items-start rounded-xl border p-2.5 text-left transition-colors ${
-        on ? 'border-pine bg-mist ring-1 ring-pine' : 'border-rule bg-sheet'
+      className={`relative flex flex-col overflow-hidden rounded-xl border text-left transition-colors ${
+        on ? 'border-pine ring-2 ring-pine' : 'border-rule bg-sheet'
       }`}
     >
-      <span
-        className={`absolute right-2 top-2 grid size-6 place-items-center rounded-full text-[13px] ${
-          on ? 'bg-pine text-white' : 'border border-rule bg-sheet text-transparent'
-        }`}
-      >
-        ✓
+      <span className="relative block aspect-[4/3] w-full bg-mist">
+        {photo ? (
+          <img src={`/accessories/${item.id}.jpg`} alt="" loading="lazy" onError={() => setPhoto(false)} className="size-full object-cover" />
+        ) : (
+          <span className="grid size-full place-items-center">
+            <AccessoryArt id={item.id} className="h-14 w-24" />
+          </span>
+        )}
+        <span
+          className={`absolute right-2 top-2 grid size-7 place-items-center rounded-full text-[14px] shadow ${
+            on ? 'bg-pine text-white' : 'bg-white/90 text-transparent'
+          }`}
+        >
+          ✓
+        </span>
       </span>
-      <AccessoryArt id={item.id} className="mb-1.5 h-11 w-[4.5rem]" />
-      <span className="text-[14px] font-semibold leading-tight">{item.label}</span>
-      <span className="mt-0.5 text-[12px] leading-snug text-dust">{item.hint}</span>
-      <span className="mt-1.5 font-display text-[11.5px] font-bold text-brass-deep">{priceRange(lo, hi)}</span>
+      <span className={`flex flex-1 flex-col px-2.5 pb-2.5 pt-2 ${on ? 'bg-mist' : ''}`}>
+        <span className="text-[14px] font-semibold leading-tight">{item.label}</span>
+        <span className="mt-auto pt-1.5 font-display text-[11.5px] font-bold text-brass-deep">{priceRange(lo, hi)}</span>
+      </span>
     </button>
   )
 }

@@ -40,7 +40,7 @@ describe('mixed boards (lower ДСП + upper Hansol)', () => {
   const mixed = { ...OWNER_KITCHEN, facade: 'ru_dsp', facadeColor: 'white', upperFacade: 'hansol', upperColor: 'whiteMatt' }
   it('prices each board separately', () => {
     const items = calcPrice('kitchen', mixed).items
-    expect(items.find((i) => i.id === 'facade-lower').label).toContain('Орос ДСП (доод)')
+    expect(items.find((i) => i.id === 'facade-lower').label).toContain('Орос Kronospan ДСП (доод)')
     expect(items.find((i) => i.id === 'facade-upper').label).toContain('Hansol МДФ матт (дээд)')
   })
   it('no upper board when there are no upper cabinets', () => {

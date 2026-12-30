@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   TYPES, DEFAULTS, LIMITS, SHAPES, UPPERS, BOARDS, COUNTERTOPS,
   COUNTER_COLORS, BACKSPLASHES, DOORS, TV_LAYOUTS, byId, validColor,
@@ -110,20 +110,38 @@ export default function App() {
     }
   }
 
-  // PDF: 4 талаас 3D зураг + хэмжээ, материал + үнийн задаргаа
+  // PDF: 4 талаас 3D зураг + хэмжээ, материал + үнийн задаргаа.
+  // «Үнэ» алхамд ороход урьдчилан бэлдэнэ: iPhone хуваалцах цонхыг товч дармагц шууд нээх ёстой.
+  const pdfKey = `${type}|${encode(type, cfg)}`
+  const pdfRef = useRef({ key: null, blob: null, job: null })
+  const buildPdf = useCallback(async () => {
+    const cur = pdfRef.current
+    if (cur.key === pdfKey && (cur.blob || cur.job)) return cur.blob ?? cur.job
+    if (!captureRef.current) return null
+    const { makePdf } = await import('./pdf.js')
+    const job = makePdf({ shots: captureRef.current(), title: priceTitle, price, specs: describe(type, cfg) })
+    pdfRef.current = { key: pdfKey, blob: null, job }
+    const blob = await job
+    if (pdfRef.current.key === pdfKey) pdfRef.current = { key: pdfKey, blob, job: null }
+    return blob
+  }, [pdfKey, priceTitle, price, type, cfg])
+
+  useEffect(() => {
+    if (!atSummary) return
+    const t = setTimeout(() => buildPdf().catch(() => {}), 500)
+    return () => clearTimeout(t)
+  }, [atSummary, buildPdf])
+
   const downloadPdf = async () => {
-    if (!captureRef.current || busy) return
-    setBusy(true)
+    if (busy) return
+    const ready = pdfRef.current.key === pdfKey ? pdfRef.current.blob : null
+    if (!ready) setBusy(true)
     try {
-      const { makePdf } = await import('./pdf.js')
-      await makePdf({
-        shots: captureRef.current(),
-        title: priceTitle,
-        price,
-        specs: describe(type, cfg),
-        fileName: `mujaan-${type}.pdf`,
-      })
-      setToast('PDF татагдлаа')
+      const blob = ready ?? (await buildPdf())
+      if (!blob) throw new Error('no pdf')
+      const { savePdf } = await import('./pdf.js')
+      const result = await savePdf(blob, `mujaan-${type}.pdf`)
+      if (result === 'downloaded') setToast('PDF татагдлаа')
     } catch {
       setToast('PDF үүсгэж чадсангүй. Дахин оролдоно уу')
     } finally {
