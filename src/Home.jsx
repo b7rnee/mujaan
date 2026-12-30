@@ -230,7 +230,7 @@ export default function Home({ onStart }) {
       <section className="px-4 pb-12 lg:px-8 lg:pb-20">
         <div className="mx-auto max-w-6xl rounded-[28px] bg-ink px-6 py-9 text-white lg:flex lg:items-end lg:justify-between lg:gap-10 lg:px-12 lg:py-14">
           <div>
-            <h2 className="font-display text-[1.9rem] font-extrabold leading-[1.05] tracking-[-0.03em] lg:text-[2.6rem]">Цех, зүсвэрийн газар уу?</h2>
+            <h2 className="font-display text-[1.9rem] font-extrabold leading-[1.05] tracking-[-0.03em] lg:text-[2.6rem]">Тавилга, материал борлуулагч, тавилгын бэлдэц үйлдвэр</h2>
             <p className="mt-3 max-w-lg text-[16px] leading-relaxed text-white/70 lg:text-[17px]">
               Тавилгын үйлдвэр, үйлдвэрлэгч, хавтан болон бусад материал борлуулдаг байгууллагуудтай хамтран ажиллахад нээлттэй. Та холбоо барихыг хүсвэл доорх утсаар холбогдоорой.
             </p>
