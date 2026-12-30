@@ -3,7 +3,7 @@
 /* Улаан зөвхөн лого дээр; товч, сонголт, шошго нь хар + саарал (3D загварыг дарахгүй) */
 @theme {
   --font-sans: "Golos Text", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Unbounded", "Golos Text", ui-sans-serif, sans-serif;
+  --font-display: "Golos Text", ui-sans-serif, system-ui, sans-serif;
   --color-stone: #ffffff;
   --color-sheet: #ffffff;
   --color-pine: #111111;
@@ -20,6 +20,10 @@
 html { font-size: 16px; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
 body { background: var(--color-stone); color: var(--color-ink); font-family: var(--font-sans); }
 button { cursor: pointer; }
+
+/* Гарчиг, үнэ: nachin.mn шиг нэг л фонт (Golos Text), гарчиг 800 жинтэй, нягт үсгийн зай */
+.font-display { letter-spacing: -0.025em; }
+h1.font-display, h2.font-display { font-weight: 800; text-wrap: balance; }
 :focus-visible:not([tabindex="-1"]) { outline: 3px solid var(--color-brass); outline-offset: 2px; }
 
 /* Хэмжээсийн зураас: 1 см тутам жижиг, 5 см тутам том (цагаан) */

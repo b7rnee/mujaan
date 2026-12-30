@@ -16,7 +16,7 @@ const C = {
   stone: '#ffffff',
 }
 const SANS = '"Golos Text", system-ui, sans-serif'
-const DISPLAY = 'Unbounded, "Golos Text", sans-serif'
+const DISPLAY = '"Golos Text", sans-serif'
 
 const loadImage = (src) =>
   new Promise((resolve, reject) => {
@@ -251,7 +251,7 @@ function secondPage({ title, price }) {
 // PDF-ийг Blob болгож буцаана (хадгалах/хуваалцахыг savePdf хийнэ)
 export async function makePdf({ shots, title, price, specs }) {
   await Promise.all([
-    document.fonts.load(`700 40px Unbounded`),
+    document.fonts.load(`800 40px "Golos Text"`),
     document.fonts.load(`500 20px "Golos Text"`),
     document.fonts.load(`600 20px "Golos Text"`),
   ]).catch(() => {})

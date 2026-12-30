@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { Kitchen3D, kitchenScene } from './Kitchen3D.jsx'
 import { Cabinet3D, cabinetScene } from './Cabinet3D.jsx'
 import { Tv3D, tvScene } from './Tv3D.jsx'
+import { TouchRotate } from './TouchRotate.jsx'
 
 const BG = '#efefef'
 const WALL = '#e9ece9'
@@ -244,6 +245,7 @@ export default function Scene({ type, cfg, open, captureRef }) {
           minAzimuthAngle={-1.35}
           maxAzimuthAngle={1.35}
         />
+        <TouchRotate />
         <CameraRig info={info} frameKey={frameKey} />
         <Capturer captureRef={captureRef} info={info} />
       </Canvas>

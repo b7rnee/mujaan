@@ -93,8 +93,8 @@ export default function Home({ onStart }) {
       <section className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-5 px-4 pb-10 pt-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-12 lg:px-8 lg:pb-20 lg:pt-14">
         <div className="animate-[settle_.5s_ease]">
           <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-dust">Тавилгын 3D үнийн тооцоолуур</p>
-          <h1 className="mt-3 font-display text-[1.9rem] font-bold leading-[1.08] tracking-[-0.01em] sm:text-[2.6rem] lg:text-[3.4rem]">
-            Тавилгаа 3D-ээр угсраад үнээ шууд мэд
+          <h1 className="mt-3 font-display text-[2.45rem] font-bold leading-[1.04] sm:text-[3rem] lg:text-[4.4rem]">
+            Тавилгаа 3D‑ээр угсраад үнээ шууд мэд
           </h1>
           <p className="mt-3 max-w-md text-[16px] leading-relaxed text-dust lg:mt-4 lg:text-[18px]">
             Хэмжээгээ оруулж, ДСП, МДФ, чулуун тавцангаа сонгоход ойролцоо үнэ 1 минутад гарна. Үнэгүй, бүртгэлгүй.
@@ -227,7 +227,7 @@ export default function Home({ onStart }) {
       <section className="bg-ink text-white">
         <div className="mx-auto max-w-6xl px-4 py-14 lg:px-8 lg:py-24">
           <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-white/50">Тавилгын үйлдвэр, хавтангийн дэлгүүрт</p>
-          <h2 className="reveal mt-3 max-w-3xl font-display text-[1.7rem] font-bold leading-[1.12] lg:text-[2.6rem]">
+          <h2 className="reveal mt-3 max-w-3xl font-display text-[2.1rem] font-bold leading-[1.06] lg:text-[3.2rem]">
             Тавилга хийлгэх гэж буй хүн яг үнээ бодож байх үед танайх харагдана
           </h2>
           <p className="reveal mt-4 max-w-2xl text-[16px] leading-relaxed text-white/65 lg:text-[18px]">
@@ -282,7 +282,7 @@ function SectionTitle({ eyebrow, title }) {
   return (
     <div className="reveal">
       <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-dust">{eyebrow}</p>
-      <h2 className="mt-2 font-display text-[1.55rem] font-bold leading-tight lg:text-[2.2rem]">{title}</h2>
+      <h2 className="mt-2 font-display text-[2rem] font-bold leading-[1.08] lg:text-[2.8rem]">{title}</h2>
     </div>
   )
 }

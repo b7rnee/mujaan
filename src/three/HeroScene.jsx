@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { Studio, Room } from './Scene.jsx'
+import { TouchRotate } from './TouchRotate.jsx'
 import { Kitchen3D, kitchenScene } from './Kitchen3D.jsx'
 import { kitchenLayout, D, PL, BODY, LOW, UP_Y, UP_D } from '../layout/kitchen.js'
 import { boardOf, byId, colorOf, COUNTERTOPS, COUNTER_COLORS } from '../options.js'
@@ -127,6 +128,7 @@ export default function HeroScene({ cfg }) {
           minAzimuthAngle={-0.7}
           maxAzimuthAngle={1.1}
         />
+        <TouchRotate />
         <HeroCamera info={info} />
         <CalloutProjector callouts={callouts} refs={refs} />
       </Canvas>
