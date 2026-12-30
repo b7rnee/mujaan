@@ -45,16 +45,17 @@ async function pickStep(page, index) {
 }
 
 // Том дэлгэцийн нүүрний 3D
-// «эргүүлж үзээрэй» шошгыг нууж, зөвхөн 3D хайрцгийг авна
-// Нүүрэнд L хэлбэрийн жишээг сонгоно (HERO_PRESET = чипийн нэр)
-const HERO_PRESET = process.env.HERO_PRESET || 'Ногоон матт'
+// «Эргүүлж үзээрэй» болон хэмжээний шошгыг нууж, зөвхөн 3D хайрцгийг авна
+// Нүүрэнд L хэлбэрийн жишээг сонгоно (HERO_PRESET = төсвийн товчны бичиг)
+const HERO_PRESET = process.env.HERO_PRESET || '5.2–6.5 сая'
 const desk = await open({ width: 1280, height: 800, deviceScaleFactor: 2 })
 await clickText(desk, HERO_PRESET)
 await wait(1500)
 const hero = await desk.evaluateHandle(() => {
-  const badge = [...document.querySelectorAll('span')].find((s) => s.textContent.includes('эргүүлж үзээрэй'))
-  badge.style.display = 'none'
-  return badge.parentElement
+  const badge = [...document.querySelectorAll('span')].find((s) => /эргүүлж үзээрэй/i.test(s.textContent) && s.children.length < 3)
+  const stage = badge.parentElement
+  for (const tag of stage.querySelectorAll(':scope > span')) tag.style.display = 'none'
+  return stage
 })
 await hero.asElement().screenshot({ path: file('hero.png') })
 await desk.close()
@@ -62,7 +63,7 @@ await desk.close()
 // Утас
 const phone = await open({ width: 390, height: 664, deviceScaleFactor: 3, isMobile: true, hasTouch: true })
 await phone.screenshot({ path: file('home.png') })
-await clickText(phone, 'Загвараа гаргаж үнэ бодох')
+await clickText(phone, 'Энэ загвараас эхлэх')
 await pickStep(phone, 2)
 await phone.screenshot({ path: file('style.png') })
 await pickStep(phone, -1)
