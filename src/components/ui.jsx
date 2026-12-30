@@ -4,15 +4,15 @@ export function Section({ title, hint, children }) {
   return (
     <section className="space-y-3">
       <div>
-        <h3 className="text-[1.05rem] font-extrabold tracking-tight">{title}</h3>
-        {hint && <p className="text-sm text-muted">{hint}</p>}
+        <h3 className="text-[1.08rem] font-semibold leading-snug">{title}</h3>
+        {hint && <p className="mt-0.5 text-[15px] leading-snug text-dust">{hint}</p>}
       </div>
       {children}
     </section>
   )
 }
 
-// Том − / + товчтой хэмжээ оруулагч: ахмад хүмүүст гараар бичих шаардлагагүй
+// Рулетка хэлбэртэй хэмжээ оруулагч: том − / +, гараар бичих шаардлагагүй
 export function Stepper({ label, value, onChange, min, max, step = 10, unit = 'см' }) {
   const [draft, setDraft] = useState(null)
   const clamp = (v) => Math.min(max, Math.max(min, Math.round(v)))
@@ -20,25 +20,22 @@ export function Stepper({ label, value, onChange, min, max, step = 10, unit = '�
     if (draft != null && draft !== '') onChange(clamp(Number(draft)))
     setDraft(null)
   }
+  const btn =
+    'grid size-14 shrink-0 place-items-center rounded-lg bg-graphite text-3xl font-medium text-white transition active:scale-95 disabled:bg-rule disabled:text-dust'
   return (
-    <div className="rounded-2xl border border-line bg-paper p-3 shadow-[0_1px_0_rgba(0,0,0,0.03)]">
-      <div className="mb-2 flex items-baseline justify-between px-1">
-        <span className="font-bold">{label}</span>
-        <span className="text-xs text-muted">
+    <div className="rounded-xl border border-rule bg-sheet p-3">
+      <div className="mb-2 flex items-baseline justify-between px-0.5">
+        <span className="font-semibold">{label}</span>
+        <span className="text-[13px] text-dust">
           {min}–{max} {unit}
         </span>
       </div>
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          aria-label={`${label} багасгах`}
-          onClick={() => onChange(clamp(value - step))}
-          disabled={value <= min}
-          className="grid size-14 shrink-0 place-items-center rounded-xl bg-cream text-3xl font-bold transition active:scale-95 disabled:opacity-30"
-        >
+      <div className="flex items-stretch gap-2">
+        <button type="button" aria-label={`${label}: ${step} см хасах`} onClick={() => onChange(clamp(value - step))} disabled={value <= min} className={btn}>
           −
         </button>
-        <label className="flex min-w-0 flex-1 items-baseline justify-center gap-1.5 rounded-xl bg-cream/60 py-2">
+        <label className="tape flex min-w-0 flex-1 items-end justify-center gap-1.5 rounded-lg pb-2 pt-4">
+          <span className="sr-only">{label}</span>
           <input
             type="number"
             inputMode="numeric"
@@ -46,17 +43,11 @@ export function Stepper({ label, value, onChange, min, max, step = 10, unit = '�
             onChange={(e) => setDraft(e.target.value)}
             onBlur={commit}
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-            className="w-24 bg-transparent text-center text-3xl font-extrabold tabular-nums outline-none"
+            className="w-28 bg-transparent text-center font-display text-[1.9rem] font-bold leading-none tabular-nums text-graphite outline-none"
           />
-          <span className="text-lg font-bold text-muted">{unit}</span>
+          <span className="pb-0.5 text-base font-semibold text-graphite/70">{unit}</span>
         </label>
-        <button
-          type="button"
-          aria-label={`${label} нэмэх`}
-          onClick={() => onChange(clamp(value + step))}
-          disabled={value >= max}
-          className="grid size-14 shrink-0 place-items-center rounded-xl bg-ink text-3xl font-bold text-white transition active:scale-95 disabled:opacity-30"
-        >
+        <button type="button" aria-label={`${label}: ${step} см нэмэх`} onClick={() => onChange(clamp(value + step))} disabled={value >= max} className={btn}>
           +
         </button>
       </div>
@@ -66,9 +57,10 @@ export function Stepper({ label, value, onChange, min, max, step = 10, unit = '�
 
 const tierMark = (tier) => '₮'.repeat(tier)
 
-export function Choice({ options, value, onChange, cols = 2, icon }) {
+export function Choice({ options, value, onChange, cols = 2, icon, extra }) {
+  const grid = cols === 3 ? 'grid-cols-3' : cols === 1 ? 'grid-cols-1' : 'grid-cols-2'
   return (
-    <div className={`grid gap-2.5 ${cols === 3 ? 'grid-cols-3' : cols === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+    <div className={`grid gap-2 ${grid}`}>
       {options.map((o) => {
         const on = o.id === value
         return (
@@ -77,15 +69,16 @@ export function Choice({ options, value, onChange, cols = 2, icon }) {
             type="button"
             onClick={() => onChange(o.id)}
             aria-pressed={on}
-            className={`relative flex flex-col items-start gap-1 rounded-2xl border-2 p-3 text-left transition active:scale-[0.98] ${
-              on ? 'border-ink bg-ink text-white shadow-lg' : 'border-line bg-paper hover:border-ink/30'
+            className={`relative flex flex-col items-start gap-1 rounded-xl border bg-sheet py-3 pl-4 pr-3 text-left transition-colors ${
+              on ? 'edge-on border-graphite ring-1 ring-graphite' : 'border-rule hover:border-dust'
             }`}
           >
             {icon && <span className="mb-1">{icon(o.id, on)}</span>}
-            <span className="font-extrabold leading-tight">{o.label}</span>
-            {o.hint && <span className={`text-[13px] leading-snug ${on ? 'text-white/70' : 'text-muted'}`}>{o.hint}</span>}
+            <span className="pr-7 font-semibold leading-tight">{o.label}</span>
+            {o.hint && <span className="text-[14px] leading-snug text-dust">{o.hint}</span>}
+            {extra && extra(o)}
             {o.tier && (
-              <span className={`absolute right-3 top-3 text-xs font-extrabold ${on ? 'text-clay-light' : 'text-clay'}`}>
+              <span className="absolute right-3 top-3 font-display text-[11px] font-bold text-tape-deep" aria-label={`үнийн түвшин ${o.tier}`}>
                 {tierMark(o.tier)}
               </span>
             )}
@@ -96,26 +89,45 @@ export function Choice({ options, value, onChange, cols = 2, icon }) {
   )
 }
 
+export function swatchBackground(o) {
+  return o.wood
+    ? `repeating-linear-gradient(97deg, ${o.hex} 0 5px, color-mix(in srgb, ${o.hex} 80%, #000) 5px 6.5px, ${o.hex} 6.5px 11px)`
+    : o.hex
+}
+
+// Өнгөний сонголт: хавтангийн дээж шиг дөрвөлжин
 export function Swatches({ options, value, onChange }) {
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
       {options.map((o) => {
         const on = o.id === value
         return (
-          <button key={o.id} type="button" onClick={() => onChange(o.id)} aria-pressed={on} className="flex w-16 flex-col items-center gap-1.5">
-            <span
-              className={`size-12 rounded-full border border-black/10 shadow-inner transition ${on ? 'ring-4 ring-ink ring-offset-2 ring-offset-cream' : ''}`}
-              style={{
-                background: o.wood
-                  ? `repeating-linear-gradient(95deg, ${o.hex} 0 5px, color-mix(in srgb, ${o.hex} 82%, #000) 5px 7px, ${o.hex} 7px 11px)`
-                  : o.hex,
-              }}
-            />
-            <span className={`text-xs ${on ? 'font-extrabold' : 'text-muted'}`}>{o.label}</span>
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => onChange(o.id)}
+            aria-pressed={on}
+            className={`flex flex-col overflow-hidden rounded-lg border bg-sheet text-left transition-colors ${
+              on ? 'border-graphite ring-2 ring-graphite' : 'border-rule'
+            }`}
+          >
+            <span className="block h-12 w-full border-b border-black/10" style={{ background: swatchBackground(o) }} />
+            <span className={`flex items-center gap-1 px-2 py-1.5 text-[13px] leading-tight ${on ? 'font-semibold' : 'text-dust'}`}>
+              {on && <Check className="size-3.5 shrink-0" />}
+              {o.label}
+            </span>
           </button>
         )
       })}
     </div>
+  )
+}
+
+function Check({ className }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 8.5l3.2 3L13 4.5" />
+    </svg>
   )
 }
 
@@ -126,33 +138,38 @@ export function Toggle({ label, hint, checked, onChange }) {
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`flex w-full items-center gap-3 rounded-2xl border-2 p-3.5 text-left transition ${
-        checked ? 'border-ink bg-sage/60' : 'border-line bg-paper'
+      className={`flex w-full items-center gap-3 rounded-xl border bg-sheet py-3.5 pl-4 pr-3.5 text-left transition-colors ${
+        checked ? 'edge-on border-graphite ring-1 ring-graphite' : 'border-rule'
       }`}
     >
       <span className="flex-1">
-        <span className="block font-extrabold">{label}</span>
-        {hint && <span className="block text-[13px] text-muted">{hint}</span>}
+        <span className="block font-semibold leading-tight">{label}</span>
+        {hint && <span className="mt-0.5 block text-[14px] leading-snug text-dust">{hint}</span>}
       </span>
-      <span className={`relative h-8 w-14 shrink-0 rounded-full transition ${checked ? 'bg-ink' : 'bg-line'}`}>
-        <span className={`absolute top-1 size-6 rounded-full bg-white shadow transition-all ${checked ? 'left-7' : 'left-1'}`} />
+      <span
+        className={`grid size-8 shrink-0 place-items-center rounded-md border-2 transition-colors ${
+          checked ? 'border-graphite bg-graphite text-tape' : 'border-rule bg-sheet text-transparent'
+        }`}
+      >
+        <Check className="size-5" />
       </span>
     </button>
   )
 }
 
 export function Counter({ label, hint, value, onChange, min = 0, max = 12 }) {
+  const btn = 'grid size-11 place-items-center rounded-lg text-2xl font-medium transition active:scale-95'
   return (
-    <div className="flex items-center gap-3 rounded-2xl border-2 border-line bg-paper p-3.5">
+    <div className="flex items-center gap-3 rounded-xl border border-rule bg-sheet py-3 pl-4 pr-3">
       <span className="flex-1">
-        <span className="block font-extrabold">{label}</span>
-        {hint && <span className="block text-[13px] text-muted">{hint}</span>}
+        <span className="block font-semibold leading-tight">{label}</span>
+        {hint && <span className="mt-0.5 block text-[14px] leading-snug text-dust">{hint}</span>}
       </span>
-      <button type="button" onClick={() => onChange(Math.max(min, value - 1))} className="grid size-11 place-items-center rounded-xl bg-cream text-2xl font-bold active:scale-95">
+      <button type="button" aria-label={`${label} хасах`} onClick={() => onChange(Math.max(min, value - 1))} className={`${btn} border border-rule bg-board`}>
         −
       </button>
-      <span className="w-6 text-center text-xl font-extrabold tabular-nums">{value}</span>
-      <button type="button" onClick={() => onChange(Math.min(max, value + 1))} className="grid size-11 place-items-center rounded-xl bg-ink text-2xl font-bold text-white active:scale-95">
+      <span className="w-7 text-center font-display text-xl font-bold tabular-nums">{value}</span>
+      <button type="button" aria-label={`${label} нэмэх`} onClick={() => onChange(Math.min(max, value + 1))} className={`${btn} bg-graphite text-white`}>
         +
       </button>
     </div>

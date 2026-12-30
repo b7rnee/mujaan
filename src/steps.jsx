@@ -1,4 +1,4 @@
-import { Section, Stepper, Choice, Swatches, Toggle, Counter } from './components/ui.jsx'
+import { Section, Stepper, Choice, Swatches, Toggle, Counter, swatchBackground } from './components/ui.jsx'
 import { ShapeIcon } from './components/icons.jsx'
 import {
   SHAPES, UPPERS, BOARDS, COUNTERTOPS, COUNTER_COLORS, BACKSPLASHES,
@@ -24,7 +24,7 @@ const Style = ({ cfg, set, twoTone = false }) => {
   return (
     <>
       <Section title="Хаалганы хавтан" hint="₮ тэмдэг олон байх тусам үнэтэй">
-        <Choice options={BOARDS} value={cfg.facade} onChange={pickBoard(cfg, set)} cols={1} />
+        <Choice options={BOARDS} value={cfg.facade} onChange={pickBoard(cfg, set)} cols={1} extra={boardChips} />
       </Section>
       <Section title={twoTone ? 'Доод шүүгээний өнгө' : 'Өнгө'}>
         <Swatches options={colors} value={cfg.facadeColor} onChange={(v) => set({ facadeColor: v })} />
@@ -197,4 +197,15 @@ export function getSteps(type, cfg, set) {
       ),
     },
   ]
+}
+
+// Хавтангийн картан дээр тухайн хавтангийн өнгөнүүдийн жижиг дээж
+function boardChips(board) {
+  return (
+    <span className="mt-1.5 flex gap-1" aria-hidden="true">
+      {colorOptions(board.colors).map((c) => (
+        <span key={c.id} className="h-4 w-7 rounded-[3px] border border-black/10" style={{ background: swatchBackground(c) }} />
+      ))}
+    </span>
+  )
 }

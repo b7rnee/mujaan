@@ -57,7 +57,9 @@ export function Box({ p, s, look, c, r = 0.55, m = 0, e, ei = 0, opacity, cast =
   return (
     <mesh position={p} castShadow={cast} receiveShadow {...rest}>
       <boxGeometry args={s} />
+      {/* map нэмэгдэх/хасагдахад three.js shader-ээ дахин хөрвүүлэхгүй тул материалыг шинээр үүсгэнэ */}
       <meshStandardMaterial
+        key={mat.map ? mat.map.uuid : 'plain'}
         color={mat.c}
         map={mat.map ?? null}
         roughness={mat.r ?? r}

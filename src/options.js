@@ -1,9 +1,9 @@
 // ───────── Тавилгын төрлүүд ─────────
 export const TYPES = [
-  { id: 'kitchen', label: 'Гал тогоо', icon: 'kitchen' },
-  { id: 'wardrobe', label: 'Хувцасны шкаф', icon: 'wardrobe' },
-  { id: 'tv', label: 'ТВ хана', icon: 'tv' },
-  { id: 'hallway', label: 'Коридор', icon: 'hallway' },
+  { id: 'kitchen', label: 'Гал тогоо', gen: 'Гал тогооны', icon: 'kitchen' },
+  { id: 'wardrobe', label: 'Хувцасны шкаф', gen: 'Шкафын', icon: 'wardrobe' },
+  { id: 'tv', label: 'ТВ хана', gen: 'ТВ ханын', icon: 'tv' },
+  { id: 'hallway', label: 'Коридор', gen: 'Коридорын', icon: 'hallway' },
 ]
 
 // ───────── Өнгө (wood = 3D дээр модны судалтай) ─────────
