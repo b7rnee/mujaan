@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
-/* Нарс ногоон + гууль: тайван, үнэтэй тавилгын шоурум */
+/* Pinterest-ийн өнгө: улаан + хар + цагаан + саарал */
 @theme {
   --font-sans: "Golos Text", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Unbounded", "Golos Text", ui-sans-serif, sans-serif;
-  --color-stone: #eef0ee;
+  --color-stone: #ffffff;
   --color-sheet: #ffffff;
-  --color-pine: #1f3d36;
-  --color-pine-soft: #2d5249;
-  --color-mist: #e4ece9;
-  --color-brass: #c29a5b;
-  --color-brass-light: #dcbc84;
-  --color-brass-deep: #94713a;
-  --color-ink: #1c2422;
-  --color-dust: #68716e;
-  --color-rule: #d6dbd8;
+  --color-pine: #e60023;
+  --color-pine-soft: #ad081b;
+  --color-mist: #efefef;
+  --color-brass: #111111;
+  --color-brass-light: #ffffff;
+  --color-brass-deep: #111111;
+  --color-ink: #111111;
+  --color-dust: #767676;
+  --color-rule: #dadada;
 }
 
 html { font-size: 16px; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
@@ -22,16 +22,16 @@ body { background: var(--color-stone); color: var(--color-ink); font-family: var
 button { cursor: pointer; }
 :focus-visible:not([tabindex="-1"]) { outline: 3px solid var(--color-brass); outline-offset: 2px; }
 
-/* Хэмжээсийн зураас: 1 см тутам жижиг, 5 см тутам том (гууль) */
+/* Хэмжээсийн зураас: 1 см тутам жижиг, 5 см тутам том (цагаан) */
 .ruler {
   background-image:
-    repeating-linear-gradient(90deg, rgb(194 154 91 / 0.75) 0 1px, transparent 1px 8px),
-    repeating-linear-gradient(90deg, rgb(194 154 91 / 1) 0 1.5px, transparent 1.5px 40px);
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.75) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 1) 0 1.5px, transparent 1.5px 40px);
   background-size: 100% 6px, 100% 11px;
   background-repeat: repeat-x;
 }
 
-/* 3D дээрх хэмжээний шошго: ногоон дэвсгэр, гууль зураас */
+/* 3D дээрх хэмжээний шошго: улаан дэвсгэр, цагаан зураас */
 .dim-tag {
   display: inline-flex;
   align-items: baseline;
@@ -39,9 +39,9 @@ button { cursor: pointer; }
   white-space: nowrap;
   padding: 0.34rem 0.45rem 0.2rem;
   border-radius: 5px;
-  box-shadow: 0 4px 12px -4px rgb(28 36 34 / 0.5);
+  box-shadow: 0 4px 12px -4px rgb(17 17 17 / 0.45);
   background-color: var(--color-pine);
-  background-image: repeating-linear-gradient(90deg, rgb(220 188 132 / 0.9) 0 1px, transparent 1px 5px);
+  background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.6) 0 1px, transparent 1px 5px);
   background-size: 100% 3px;
   background-repeat: repeat-x;
   color: #fff;
@@ -53,7 +53,7 @@ button { cursor: pointer; }
   .dim-tag__value { font-size: 11px; }
 }
 
-/* Сонгогдсон карт: зүүн ирмэгт гууль «ирмэг наалт» */
+/* Сонгогдсон карт: зүүн ирмэгт хар «ирмэг наалт» */
 .edge-on { box-shadow: inset 5px 0 0 var(--color-brass); }
 
 .no-scrollbar { scrollbar-width: none; }

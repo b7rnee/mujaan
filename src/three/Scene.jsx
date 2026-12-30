@@ -7,7 +7,7 @@ import { Kitchen3D, kitchenScene } from './Kitchen3D.jsx'
 import { Cabinet3D, cabinetScene } from './Cabinet3D.jsx'
 import { Tv3D, tvScene } from './Tv3D.jsx'
 
-const BG = '#e2e7e4'
+const BG = '#efefef'
 const WALL = '#e9ece9'
 const FRAME_SECONDS = 1.1
 
@@ -135,7 +135,7 @@ function DimLines({ dims }) {
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <lineBasicMaterial color="#1f3d36" />
+      <lineBasicMaterial color="#111111" />
     </lineSegments>
   )
 }

@@ -1,7 +1,7 @@
 // Ухаалаг тоноглолын дүрслэл: сайтын палитраар зурсан энгийн зураг (дэлгүүрийн зураг биш)
-const P = '#1f3d36'
-const B = '#c29a5b'
-const L = '#e4ece9'
+const P = '#111111'
+const B = '#e60023'
+const L = '#efefef'
 
 const art = {
   sink: (

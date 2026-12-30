@@ -5,15 +5,15 @@ const W = 1240 // A4, 150 dpi
 const H = 1754
 const M = 70
 const C = {
-  pine: '#1f3d36',
-  pineSoft: '#2d5249',
-  brass: '#c29a5b',
-  brassLight: '#dcbc84',
-  ink: '#1c2422',
-  dust: '#68716e',
-  rule: '#d6dbd8',
-  mist: '#e4ece9',
-  stone: '#eef0ee',
+  pine: '#e60023',
+  pineSoft: '#ad081b',
+  brass: '#111111',
+  brassLight: '#ffffff',
+  ink: '#111111',
+  dust: '#767676',
+  rule: '#dadada',
+  mist: '#efefef',
+  stone: '#ffffff',
 }
 const SANS = '"Golos Text", system-ui, sans-serif'
 const DISPLAY = 'Unbounded, "Golos Text", sans-serif'

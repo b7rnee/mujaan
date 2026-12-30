@@ -33,11 +33,11 @@ export function Shell({ header, scene, sceneTools, panel, actionBar, toast, scro
     <div className="flex h-dvh flex-col overflow-hidden bg-stone lg:grid lg:grid-cols-[1fr_440px] lg:grid-rows-[auto_1fr]">
       <div className="shrink-0 lg:col-start-2 lg:row-start-1 lg:border-l lg:border-rule">{header}</div>
 
-      {desktop && <div className="relative col-start-1 row-span-2 row-start-1 h-full overflow-hidden bg-[#e2e7e4]">{stage}</div>}
+      {desktop && <div className="relative col-start-1 row-span-2 row-start-1 h-full overflow-hidden bg-[#efefef]">{stage}</div>}
 
       <aside className="flex min-h-0 flex-1 flex-col lg:col-start-2 lg:row-start-2 lg:border-l lg:border-rule">
         <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          {!desktop && <div className="scene-touch relative mx-2 h-[44dvh] overflow-hidden rounded-2xl bg-[#e2e7e4]">{stage}</div>}
+          {!desktop && <div className="scene-touch relative mx-2 h-[44dvh] overflow-hidden rounded-2xl bg-[#efefef]">{stage}</div>}
           {panel}
         </div>
         {actionBar}
@@ -165,7 +165,7 @@ export function ActionBar({ canBack, atSummary, last, busy, onBack, onNext, onPd
         type="button"
         disabled={busy}
         onClick={atSummary ? onPdf : onNext}
-        className="h-12 flex-1 rounded-full bg-pine px-5 text-[15px] font-semibold text-white shadow-[0_2px_0_#0f231e] active:translate-y-px disabled:opacity-60"
+        className="h-12 flex-1 rounded-full bg-pine px-5 text-[15px] font-semibold text-white shadow-[0_2px_0_#ad081b] active:translate-y-px disabled:opacity-60"
       >
         {atSummary ? (busy ? 'PDF бэлдэж байна…' : 'PDF татах') : last ? 'Үнийг харах' : 'Дараагийн алхам'}
       </button>
@@ -232,12 +232,5 @@ export function SceneLoading() {
 }
 
 function Logo({ className }) {
-  return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <rect width="64" height="64" rx="12" fill="#1f3d36" />
-      <rect x="11" y="12" width="42" height="13" rx="1.5" fill="none" stroke="#dcbc84" strokeWidth="3" />
-      <rect x="11" y="31" width="42" height="21" rx="1.5" fill="none" stroke="#dcbc84" strokeWidth="3" />
-      <path d="M32 31v21M32 12v13" stroke="#dcbc84" strokeWidth="3" />
-    </svg>
-  )
+  return <img src="/icon-192.png" alt="" aria-hidden="true" className={`rounded-lg ${className}`} />
 }
