@@ -22,107 +22,6 @@ function make(key, w, h, draw, { repeat = false } = {}) {
   return tex
 }
 
-// Бетон: жижиг толбо, зөөлөн өнгөний хэлбэлзэл
-export function concreteTexture(hex) {
-  return make(`concrete${hex}`, 512, 512, (g, w, h) => {
-    const base = new THREE.Color(hex)
-    g.fillStyle = `#${base.getHexString()}`
-    g.fillRect(0, 0, w, h)
-    const rnd = seeded(97)
-    for (let i = 0; i < 2600; i++) {
-      const c = base.clone().offsetHSL(0, 0, (rnd() - 0.5) * 0.14)
-      g.fillStyle = `#${c.getHexString()}`
-      g.globalAlpha = 0.25 + rnd() * 0.4
-      const r = rnd() * 2.2 + 0.4
-      g.beginPath()
-      g.arc(rnd() * w, rnd() * h, r, 0, Math.PI * 2)
-      g.fill()
-    }
-    for (let i = 0; i < 14; i++) {
-      const c = base.clone().offsetHSL(0, 0, (rnd() - 0.5) * 0.06)
-      g.fillStyle = `#${c.getHexString()}`
-      g.globalAlpha = 0.18
-      g.beginPath()
-      g.ellipse(rnd() * w, rnd() * h, 40 + rnd() * 90, 25 + rnd() * 60, rnd() * 3, 0, Math.PI * 2)
-      g.fill()
-    }
-    g.globalAlpha = 1
-  }, { repeat: true })
-}
-
-// Гантиг: суурь өнгө + тод судал (бүдэг өргөн судал, дээр нь нарийн хурц судал, салаа)
-export function marbleTexture(hex, vein = '#8f8a80') {
-  return make(`marble${hex}${vein}`, 1024, 512, (g, w, h) => {
-    const base = new THREE.Color(hex)
-    g.fillStyle = hex
-    g.fillRect(0, 0, w, h)
-    const rnd = seeded(31)
-    // суурийн зөөлөн толбо
-    for (let i = 0; i < 18; i++) {
-      g.fillStyle = `#${base.clone().offsetHSL(0, 0, (rnd() - 0.5) * 0.05).getHexString()}`
-      g.globalAlpha = 0.35
-      g.beginPath()
-      g.ellipse(rnd() * w, rnd() * h, 60 + rnd() * 160, 30 + rnd() * 90, rnd() * 3, 0, Math.PI * 2)
-      g.fill()
-    }
-    g.globalAlpha = 1
-    const veinPath = (x0, y0, steps, spread) => {
-      const pts = [[x0, y0]]
-      let x = x0
-      let y = y0
-      for (let i = 0; i < steps; i++) {
-        x += 18 + rnd() * 40
-        y += (rnd() - 0.5) * spread
-        pts.push([x, y])
-      }
-      return pts
-    }
-    const stroke = (pts, width, alpha, blur) => {
-      g.save()
-      g.strokeStyle = vein
-      g.globalAlpha = alpha
-      g.lineWidth = width
-      g.shadowColor = vein
-      g.shadowBlur = blur
-      g.lineJoin = 'round'
-      g.beginPath()
-      g.moveTo(pts[0][0], pts[0][1])
-      for (let i = 1; i < pts.length - 1; i++) {
-        const [x1, y1] = pts[i]
-        const [x2, y2] = pts[i + 1]
-        g.quadraticCurveTo(x1, y1, (x1 + x2) / 2, (y1 + y2) / 2)
-      }
-      g.stroke()
-      g.restore()
-    }
-    // гол судлууд диагоналиар, мөн салаанууд
-    for (let v = 0; v < 6; v++) {
-      const pts = veinPath(-40, rnd() * h, 34, 46)
-      stroke(pts, 6 + rnd() * 8, 0.12, 14) // бүдэг өргөн
-      stroke(pts, 0.8 + rnd() * 1.6, 0.55 + rnd() * 0.3, 1) // нарийн хурц
-      for (let b = 0; b < 3; b++) {
-        const start = pts[4 + Math.floor(rnd() * (pts.length - 8))]
-        const branch = veinPath(start[0], start[1], 6 + Math.floor(rnd() * 6), 60)
-        stroke(branch, 0.6 + rnd(), 0.35 + rnd() * 0.3, 1)
-      }
-    }
-  }, { repeat: true })
-}
-
-// Боржин: хар суурь, цайвар жижиг ширхэг
-export function graniteTexture(hex) {
-  return make(`granite${hex}`, 512, 512, (g, w, h) => {
-    g.fillStyle = hex
-    g.fillRect(0, 0, w, h)
-    const rnd = seeded(53)
-    for (let i = 0; i < 4200; i++) {
-      const l = rnd()
-      g.fillStyle = l > 0.85 ? 'rgba(230,228,222,.55)' : l > 0.6 ? 'rgba(120,118,115,.45)' : 'rgba(10,10,12,.5)'
-      g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2)
-    }
-  }, { repeat: true })
-}
-
 // Плита: 7.5×15 см «метро» хавтан, саарал завсартай (нэг texture = 60×30 см)
 export function tileTexture(hex = '#f1ede6') {
   return make(`tile${hex}`, 512, 256, (g, w, h) => {
@@ -210,4 +109,18 @@ export function repeated(tex, rx, ry) {
   t.needsUpdate = true
   cache.set(key, t)
   return t
+}
+
+// Бодит зураг (чулуу): гадаргуу бүрийн хэмжээнд давтагдана. Зураг ачаалагдмагц өөрөө шинэчлэгдэнэ.
+const loader = new THREE.TextureLoader()
+export function imageTexture(url, rx, ry) {
+  const key = `img|${url}|${rx.toFixed(2)}|${ry.toFixed(2)}`
+  if (cache.has(key)) return cache.get(key)
+  const tex = loader.load(url)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  tex.repeat.set(rx, ry)
+  tex.anisotropy = 4
+  cache.set(key, tex)
+  return tex
 }

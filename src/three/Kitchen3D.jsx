@@ -1,5 +1,5 @@
 import { Box, Front, Handle, LedStrip, T, lookOf, lookOfHex } from './parts.jsx'
-import { concreteTexture, graniteTexture, marbleTexture, tileTexture, repeated } from './textures.js'
+import { imageTexture, tileTexture, repeated } from './textures.js'
 import { boardOf, byId, COUNTERTOPS, COUNTER_COLORS, TILE_COLORS, backsplashColors } from '../options.js'
 import { kitchenLayout, D, PL, BODY, LOW, UP_Y, UP_D } from '../layout/kitchen.js'
 
@@ -98,7 +98,7 @@ function backsplashLook(kind, colorId, len, h) {
     return { c: '#ffffff', r: 0.25, map: repeated(tileTexture(c.hex), len / 0.6, h / 0.3) }
   }
   if (kind === 'stone') {
-    const s = COUNTER_COLORS.find((c) => c.id === colorId && c.surface) ?? COUNTER_COLORS[0]
+    const s = COUNTER_COLORS.find((c) => c.id === colorId && c.img) ?? COUNTER_COLORS[0]
     return counterLook(s, 0.2)(len, h)
   }
   if (kind === 'ldsp') {
@@ -145,13 +145,12 @@ function Island({ island, A, look, top }) {
   )
 }
 
-// Тавцангийн гадаргуу: гантиг/бетон/боржин/мод, тухайн хэмжээнд давтагдана (1 texture ≈ 1.2 × 0.6 м)
-const SURFACES = { marble: marbleTexture, concrete: concreteTexture, granite: graniteTexture }
+// Тавцангийн гадаргуу: бодит чулууны зураг (1 зураг ≈ scale × scale м: гантиг 1.2, боржин/тэраццо ~0.5) эсвэл мод
 function counterLook(cc, rough) {
   return (w, d) => {
-    const make = SURFACES[cc.surface]
-    if (!make) return lookOfHex(cc.hex, rough, cc.wood)
-    return { c: '#ffffff', r: cc.surface === 'concrete' ? Math.max(rough, 0.6) : rough, map: repeated(make(cc.hex, cc.vein), w / 1.2, d / 0.6) }
+    if (!cc.img) return lookOfHex(cc.hex, rough, cc.wood)
+    const m = cc.scale ?? 1.2
+    return { c: '#ffffff', r: rough, map: imageTexture(`/stones/${cc.img}.jpg`, w / m, d / m) }
   }
 }
 

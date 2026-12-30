@@ -101,14 +101,18 @@ export const COUNTERTOPS = [
   { id: 'quartz', label: 'Кварц чулуу', hint: 'Хамгийн бат, халуунд тэсвэртэй', tier: 3, thick: 0.02, rough: 0.12 },
 ]
 
-// Тавцан, чулуун хормогчийн гадаргуу: vein = гантигийн судлын өнгө
+// Тавцан, чулуун хормогчийн гадаргуу.
+// img = public/stones/<img>.jpg — ambientCG-ийн бодит чулууны зураг (CC0), scale = 1 зураг хэдэн метр
 export const COUNTER_COLORS = [
-  { id: 'white', label: 'Цагаан гантиг', hex: '#efede8', surface: 'marble', vein: '#8f8a80' },
-  { id: 'greyMarble', label: 'Саарал гантиг', hex: '#8f908d', surface: 'marble', vein: '#ecebe6' },
-  { id: 'blackMarble', label: 'Хар гантиг', hex: '#232427', surface: 'marble', vein: '#d8d4cb' },
-  { id: 'travertine', label: 'Травертин', hex: '#d9c9ad', surface: 'marble', vein: '#a8906b' },
-  { id: 'concrete', label: 'Бетон', hex: '#9c9a95', surface: 'concrete' },
-  { id: 'black', label: 'Хар боржин', hex: '#2a2b2e', surface: 'granite' },
+  { id: 'white', label: 'Цагаан гантиг', hex: '#eceef0', img: 'marble-white' },
+  { id: 'blackMarble', label: 'Хар гантиг', hex: '#1d1f22', img: 'marble-black' },
+  { id: 'beigeMarble', label: 'Шаргал гантиг', hex: '#d9c6ad', img: 'marble-beige' },
+  { id: 'travertine', label: 'Травертин', hex: '#e2d6bf', img: 'travertine' },
+  { id: 'whiteGranite', label: 'Цагаан боржин', hex: '#d8d6d2', img: 'granite-white', scale: 0.5 },
+  { id: 'greyGranite', label: 'Саарал боржин', hex: '#b5b0b2', img: 'granite-grey', scale: 0.5 },
+  { id: 'terrazzo', label: 'Тэраццо', hex: '#e9e5df', img: 'terrazzo', scale: 0.45 },
+  { id: 'concrete', label: 'Бетон', hex: '#9c9a95', img: 'concrete', scale: 1.6 },
+  { id: 'black', label: 'Хар тэраццо', hex: '#1f2328', img: 'terrazzo-black', scale: 0.5 },
   { id: 'oak', label: 'Царс', hex: '#ad8053', wood: true },
   { id: 'walnutTop', label: 'Хушга', hex: '#6b4a34', wood: true },
 ]
@@ -117,7 +121,7 @@ export const COUNTER_COLORS = [
 export const BACKSPLASHES = [
   { id: 'ldsp', label: 'ДСП хавтан', hint: 'Хямд, модон өнгө сайхан', tier: 1 },
   { id: 'tile', label: 'Плита', hint: 'Сонгодог, угаахад амар', tier: 2 },
-  { id: 'stone', label: 'Чулуу', hint: 'Судалтай гантиг, бетон', tier: 3 },
+  { id: 'stone', label: 'Чулуу', hint: 'Гантиг, боржин, тэраццо', tier: 3 },
 ]
 
 export const TILE_COLORS = [
@@ -132,7 +136,7 @@ export const TILE_COLORS = [
 // Хормогчийн төрөл бүрийн өнгөнүүд
 export function backsplashColors(kind) {
   if (kind === 'tile') return TILE_COLORS
-  if (kind === 'stone') return COUNTER_COLORS.filter((c) => c.surface)
+  if (kind === 'stone') return COUNTER_COLORS.filter((c) => c.img)
   return colorOptions(['white', 'beige', 'concrete', 'milkOak', 'sonoma', 'oak', 'seaside', 'ash', 'walnut', 'wenge'])
 }
 export const validBacksplashColor = (kind, id) => {
