@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls, Environment, Lightformer, Html } from '@react-three/drei'
+import { OrbitControls, Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
 import { Kitchen3D, kitchenScene } from './Kitchen3D.jsx'
 import { Cabinet3D, cabinetScene } from './Cabinet3D.jsx'
@@ -8,7 +8,6 @@ import { Tv3D, tvScene } from './Tv3D.jsx'
 
 const WALL = '#ece6dc'
 const FLOOR = '#d2bfa5'
-const ROOM_H = 2.7
 
 function sceneInfo(type, cfg) {
   if (type === 'kitchen') return kitchenScene(cfg)
@@ -25,11 +24,14 @@ function CameraRig({ info, frameKey }) {
   useEffect(() => {
     const cx = (info.minX + info.maxX) / 2
     const w = info.maxX - info.minX
-    const span = Math.max(w, info.maxZ * 1.2, info.height * 1.1)
-    const portrait = size.width < size.height
-    const dist = span * (portrait ? 2.1 : 1.45) + 1.2
-    goal.current.target.set(cx, Math.min(1.1, info.height * 0.48), info.maxZ * 0.45)
-    goal.current.pos.set(cx + dist * 0.38, info.height * 0.55 + dist * 0.32, info.maxZ * 0.45 + dist)
+    // Тавилга дэлгэцийг дүүргэх зай: өндөр ба өргөнийг fov-оор тааруулна
+    const tanHalf = Math.tan((38 / 2) * (Math.PI / 180))
+    const aspect = size.width / size.height
+    const fitH = info.height / 2 / tanHalf
+    const fitW = (Math.max(w, info.maxZ) * 1.1) / 2 / (tanHalf * aspect)
+    const dist = Math.max(fitH, fitW) * 1.28 + info.maxZ * 0.35
+    goal.current.target.set(cx, info.height * 0.5, info.maxZ * 0.45)
+    goal.current.pos.set(cx + dist * 0.36, info.height * 0.5 + dist * 0.28, info.maxZ * 0.45 + dist)
     anim.current = 1
   }, [frameKey, size.width, size.height]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -45,6 +47,7 @@ function CameraRig({ info, frameKey }) {
 }
 
 function Room({ info }) {
+  const ROOM_H = info.ceiling ?? 2.7
   const pad = 2.5
   const x0 = info.minX - pad
   const x1 = info.maxX + pad
@@ -76,22 +79,49 @@ function Room({ info }) {
   )
 }
 
-function Labels({ labels }) {
-  return labels.map((l) => (
-    <Html key={l.tag} position={l.pos} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-      <div className="whitespace-nowrap rounded-full bg-ink/85 px-2.5 py-1 text-[12px] font-bold text-white shadow-lg backdrop-blur">
-        <span className="mr-1 text-clay-light opacity-80">{l.tag}</span>
-        {l.text}
-      </div>
-    </Html>
-  ))
+// Хэмжээний шошго: 3D цэгийг дэлгэц рүү буулгаж, Canvas-ын дээрх div-ийг хөдөлгөнө
+// (drei <Html> эхний шошгоны агуулгыг хоосон гаргадаг тул өөрсдөө зурна)
+function LabelProjector({ labels, refs }) {
+  const v = useMemo(() => new THREE.Vector3(), [])
+  useFrame(({ camera, size }) => {
+    labels.forEach((l, i) => {
+      const el = refs.current[i]
+      if (!el) return
+      v.set(l.pos[0], l.pos[1], l.pos[2]).project(camera)
+      const x = ((v.x + 1) / 2) * size.width
+      const y = ((1 - v.y) / 2) * size.height
+      el.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`
+      el.style.opacity = v.z > 1 ? '0' : '1'
+    })
+  })
+  return null
 }
+
+function LabelLayer({ labels, refs }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      {labels.map((l, i) => (
+        <div
+          key={l.tag}
+          ref={(el) => (refs.current[i] = el)}
+          className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-ink/85 px-2.5 py-1 text-[12px] font-bold text-white opacity-0 shadow-lg backdrop-blur"
+        >
+          <span className="mr-1 text-clay-light opacity-80">{l.tag}</span>
+          {l.text}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 
 export default function Scene({ type, cfg, open, glRef }) {
   const info = useMemo(() => sceneInfo(type, cfg), [type, cfg])
   const frameKey = `${type}|${cfg.shape ?? ''}|${cfg.island ?? ''}|${Math.round((info.maxX - info.minX) * 2)}|${Math.round(info.maxZ * 2)}|${Math.round(info.height * 2)}`
   const cx = (info.minX + info.maxX) / 2
+  const labelRefs = useRef([])
   return (
+    <div className="relative h-full w-full">
     <Canvas
       shadows
       dpr={[1, 2]}
@@ -118,6 +148,7 @@ export default function Scene({ type, cfg, open, glRef }) {
         shadow-normalBias={0.02}
       />
       <Environment resolution={256}>
+        <color attach="background" args={['#d8d0c4']} />
         <Lightformer intensity={2} position={[0, 4, 3]} scale={[10, 4, 1]} />
         <Lightformer intensity={1.2} position={[-5, 2, 2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
         <Lightformer intensity={1.2} position={[5, 2, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} color="#ffe9cf" />
@@ -128,7 +159,7 @@ export default function Scene({ type, cfg, open, glRef }) {
       {type === 'kitchen' && <Kitchen3D cfg={cfg} />}
       {type === 'tv' && <Tv3D cfg={cfg} />}
       {(type === 'wardrobe' || type === 'hallway') && <Cabinet3D cfg={cfg} type={type} open={open} />}
-      <Labels labels={info.labels} />
+      <LabelProjector labels={info.labels} refs={labelRefs} />
 
       <OrbitControls
         makeDefault
@@ -143,5 +174,7 @@ export default function Scene({ type, cfg, open, glRef }) {
       />
       <CameraRig info={info} frameKey={frameKey} />
     </Canvas>
+    <LabelLayer labels={info.labels} refs={labelRefs} />
+    </div>
   )
 }

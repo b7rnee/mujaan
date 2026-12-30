@@ -1,99 +1,120 @@
 import { PRICES } from './prices.js'
+import { boardOf } from './options.js'
+import { kitchenLayout, kitchenQuantities, SPECIAL } from './layout/kitchen.js'
+import { closetQuantities, tvQuantities } from './layout/cabinet.js'
 
-const FRIDGE_CM = 60
 const roundTo = (n, step) => Math.round(n / step) * step
-// Гүн шүүгээ илүү материал ордог: 60 см = 1.0, 40 см ≈ 0.87
-const depthFactor = (dCm) => 0.6 + 0.4 * (dCm / 60)
+const sheetArea = ([w, h]) => (w * h) / 1_000_000
+
+// Хэрэгтэй талбайг хавтангийн тоо руу: зүсэхэд үлдэх хаягдлыг тооцоод дээш бүхэлчилнэ
+export function sheetsFor(m2, sheet, waste = 1) {
+  if (m2 <= 0) return 0
+  return Math.ceil((m2 * waste) / sheetArea(sheet))
+}
 
 export function wallsCm(cfg) {
   return cfg.A + (cfg.shape !== 'I' ? cfg.B : 0) + (cfg.shape === 'U' ? cfg.C : 0)
 }
 
-function kitchenItems(cfg, P) {
-  const K = P.kitchen
-  const runM = Math.max(0, wallsCm(cfg) - (cfg.fridge ? FRIDGE_CM : 0)) / 100
-  const islandM = cfg.island ? cfg.islandLen / 100 : 0
-  const hw = P.hardwareFactor[cfg.hardware]
-  const perM = K.lowerPerM[cfg.facade]
-  const corners = cfg.shape === 'L' ? 1 : cfg.shape === 'U' ? 2 : 0
-  return [
-    { id: 'lower', label: 'Доод шүүгээ', amount: runM * perM * hw },
-    { id: 'upper', label: 'Дээд шүүгээ', amount: runM * perM * K.upperFactor[cfg.uppers] * hw },
-    { id: 'corner', label: 'Булангийн модуль', amount: corners * K.cornerEach },
-    { id: 'island', label: 'Арал', amount: islandM * perM * K.islandFactor * hw },
-    {
-      id: 'countertop',
-      label: 'Тавцан',
-      amount: (runM + islandM * K.islandCountertopFactor) * K.countertopPerM[cfg.countertop],
-    },
-    { id: 'backsplash', label: 'Хормогч', amount: runM * K.backsplashPerM[cfg.backsplash] },
-    {
-      id: 'extras',
-      label: 'Нэмэлт',
-      amount: Object.entries(cfg.extras).reduce((s, [k, on]) => s + (on ? (K.extras[k] ?? 0) : 0), 0),
-    },
-  ]
-}
-
-function closetItems(cfg, P, label) {
-  const C = P.cabinet
-  const area = (cfg.W * cfg.H) / 10_000
-  const hw = P.hardwareFactor[cfg.hardware]
-  const hasMirror = cfg.mirror && cfg.doors !== 'open'
-  return [
-    { id: 'body', label, amount: area * C.perM2[cfg.facade] * C.doorFactor[cfg.doors] * depthFactor(cfg.D) * hw },
-    { id: 'mirror', label: 'Толь', amount: hasMirror ? area * 0.5 * C.mirrorPerM2 : 0 },
-    { id: 'drawers', label: `Шургуулга × ${cfg.drawers}`, amount: cfg.drawers * C.drawerEach },
-    { id: 'bench', label: 'Суудал', amount: cfg.bench ? C.benchEach : 0 },
-    { id: 'led', label: 'LED гэрэл', amount: cfg.led ? (cfg.W / 100) * C.ledPerM : 0 },
-  ]
-}
-
-// ТВ хана: доод тавиур (45 см өндөр) + бүтэн хананд хоёр цамхаг (45 см) ба дээд гүүр (40 см)
-export function tvParts(cfg) {
-  const W = cfg.W / 100
-  const H = cfg.H / 100
-  const full = cfg.layout === 'full'
+// pick(): [хямд, үнэтэй] хүрээнээс аль нэгийг сонгоно
+function boardItems(q, cfg, P, pick, { twoTone = false, upperFront = 0 } = {}) {
+  const board = P.boards[cfg.facade]
+  const name = boardOf(cfg.facade).label
+  const lowerSheets = twoTone
+    ? sheetsFor(q.front, board.sheet, P.facadeWaste) + sheetsFor(upperFront, board.sheet, P.facadeWaste)
+    : sheetsFor(q.front + upperFront, board.sheet, P.facadeWaste)
+  const boxSheets = sheetsFor(q.carcass, P.box.sheet, P.carcassWaste)
+  const backSheets = sheetsFor(q.back, P.back.sheet)
+  const decor = q.decor ?? 0
+  const cutSheets = lowerSheets + boxSheets + decor
   return {
-    lowboard: W * 0.45,
-    towers: full ? 2 * 0.45 * H : 0,
-    bridge: full ? Math.max(0, W - 0.9) * 0.4 : 0,
-    panel: cfg.panel ? Math.max(0, W - (full ? 0.9 : 0)) * (full ? H - 0.4 : Math.min(H, 2.4)) : 0,
+    cutSheets,
+    items: [
+      { id: 'facade', label: `${name} (хаалга) × ${lowerSheets}`, amount: lowerSheets * pick(board.price) },
+      ...(decor ? [{ id: 'decor', label: `Хажуу хавтан, цоколь × ${decor}`, amount: decor * pick(P.boards.ru_dsp.price) }] : []),
+      { id: 'box', label: `Корпусын хавтан × ${boxSheets}`, amount: boxSheets * pick(P.box.price) },
+      { id: 'back', label: `Оргалит (ар тал) × ${backSheets}`, amount: backSheets * pick(P.back.price) },
+    ],
   }
 }
 
-function tvItems(cfg, P) {
-  const C = P.cabinet
-  const hw = P.hardwareFactor[cfg.hardware]
-  const p = tvParts(cfg)
-  const per = C.perM2[cfg.facade] * depthFactor(40) * hw
-  return [
-    { id: 'lowboard', label: 'Доод тавиур', amount: p.lowboard * per },
-    { id: 'towers', label: 'Хажуугийн шүүгээ', amount: (p.towers + p.bridge) * per },
-    { id: 'panel', label: 'Модон рейк хавтан', amount: p.panel * C.slatPanelPerM2 },
-    { id: 'drawers', label: `Шургуулга × ${cfg.drawers}`, amount: cfg.drawers * C.drawerEach },
-    { id: 'led', label: 'LED гэрэл', amount: cfg.led ? (cfg.W / 100) * C.ledPerM : 0 },
-  ]
+function hardwareItem(q, cfg, P) {
+  const i = cfg.hardware === 'premium' ? 1 : 0
+  const H = P.hardware
+  return {
+    id: 'hardware',
+    label: 'Эд анги (нугас, бариул, хөл, зам)',
+    amount: q.hingedDoors * H.perDoor[i] + q.drawers * H.perDrawer[i] + q.slidingDoors * H.perSlidingDoor[i],
+  }
+}
+
+function kitchenItems(cfg, P, pick) {
+  const layout = kitchenLayout(cfg)
+  const k = kitchenQuantities(layout)
+  const q = { front: k.lowerFront, carcass: k.carcass, back: k.back, decor: P.decorSheets + (cfg.island ? 1 : 0) }
+  const twoTone = cfg.uppers !== 'none' && cfg.upperColor !== cfg.facadeColor
+  const boards = boardItems(q, cfg, P, pick, { twoTone, upperFront: k.upperFront })
+  const assemblyM = (wallsCm(cfg) / 100 - (cfg.fridge ? SPECIAL : 0)) + (layout.island ? layout.island.len : 0)
+  return {
+    labour: [
+      { id: 'cut', label: `Зүсвэр, ирмэг наалт (${boards.cutSheets} хавтан)`, amount: boards.cutSheets * P.cutPerSheet },
+      { id: 'install', label: 'Угсралт', amount: cfg.install ? assemblyM * P.kitchenAssemblyPerM : 0 },
+    ],
+    items: [
+      ...boards.items,
+      hardwareItem({ hingedDoors: k.doors, drawers: k.drawers, slidingDoors: 0 }, cfg, P),
+      { id: 'countertop', label: 'Тавцан', amount: k.countertop * pick(P.countertopPerM[cfg.countertop]) },
+      { id: 'backsplash', label: 'Хормогч', amount: k.cabLen * pick(P.backsplashPerM[cfg.backsplash]) },
+      {
+        id: 'extras',
+        label: 'Угаалтуур, нэмэлт',
+        amount: Object.entries(cfg.extras).reduce((s, [id, on]) => s + (on ? pick(P.kitchenExtras[id] ?? [0, 0]) : 0), 0),
+      },
+    ],
+  }
+}
+
+function cabinetItems(type, cfg, P, pick) {
+  const q = type === 'tv' ? tvQuantities(cfg) : closetQuantities(cfg, type)
+  const boards = boardItems(q, cfg, P, pick)
+  return {
+    labour: [
+      { id: 'cut', label: `Зүсвэр, ирмэг наалт (${boards.cutSheets} хавтан)`, amount: boards.cutSheets * P.cutPerSheet },
+      { id: 'install', label: 'Угсралт', amount: cfg.install ? q.assemblyArea * P.cabinetAssemblyPerM2 : 0 },
+    ],
+    items: [
+      ...boards.items,
+      hardwareItem(q, cfg, P),
+      { id: 'mirror', label: 'Толь', amount: q.mirror * pick(P.mirrorPerM2) },
+      { id: 'panel', label: 'Модон рейк хавтан', amount: (q.panel ?? 0) * pick(P.slatPanelPerM2) },
+      { id: 'bench', label: 'Суудлын дэр', amount: type === 'hallway' && cfg.bench ? pick(P.bench) : 0 },
+      { id: 'led', label: 'LED гэрэл', amount: q.ledLen * pick(P.ledPerM) },
+    ],
+  }
+}
+
+function scenario(type, cfg, P, idx) {
+  const pick = (range) => range[idx]
+  const r = type === 'kitchen' ? kitchenItems(cfg, P, pick) : cabinetItems(type, cfg, P, pick)
+  const delivery = { id: 'delivery', label: 'Хүргэлт', amount: cfg.delivery ? P.delivery : 0 }
+  const items = [...r.items, ...r.labour, delivery]
+  const labour = r.labour.reduce((s, i) => s + i.amount, 0)
+  return { items, total: items.reduce((s, i) => s + i.amount, 0), labour }
 }
 
 export function calcPrice(type, cfg, P = PRICES) {
-  const items =
-    type === 'kitchen'
-      ? kitchenItems(cfg, P)
-      : type === 'tv'
-        ? tvItems(cfg, P)
-        : closetItems(cfg, P, type === 'hallway' ? 'Коридорын шүүгээ' : 'Шкаф')
-
-  const subtotal = items.reduce((s, i) => s + i.amount, 0)
-  items.push({ id: 'install', label: 'Угсралт', amount: cfg.install ? subtotal * P.installRate : 0 })
-  items.push({ id: 'delivery', label: 'Хүргэлт', amount: cfg.delivery ? P.delivery : 0 })
-
-  const total = items.reduce((s, i) => s + i.amount, 0)
+  const lo = scenario(type, cfg, P, 0)
+  const hi = scenario(type, cfg, P, 1)
+  const items = lo.items
+    .map((it, i) => ({ ...it, amount: roundTo((it.amount + hi.items[i].amount) / 2, 10_000) }))
+    .filter((i) => i.amount > 0)
+  const low = lo.total - lo.labour * P.labourSpread
+  const high = hi.total + hi.labour * P.labourSpread
   return {
-    items: items.filter((i) => i.amount > 0).map((i) => ({ ...i, amount: roundTo(i.amount, 10_000) })),
-    total: roundTo(total, 50_000),
-    low: roundTo(total * (1 - P.spread), 100_000),
-    high: roundTo(total * (1 + P.spread), 100_000),
+    items,
+    total: roundTo((lo.total + hi.total) / 2, 50_000),
+    low: roundTo(low, 100_000),
+    high: roundTo(high, 100_000),
   }
 }
 

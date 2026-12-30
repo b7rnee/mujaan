@@ -1,8 +1,8 @@
 import { Section, Stepper, Choice, Swatches, Toggle, Counter } from './components/ui.jsx'
 import { ShapeIcon } from './components/icons.jsx'
 import {
-  SHAPES, UPPERS, FACADES, FACADE_COLORS, COUNTERTOPS, COUNTER_COLORS, BACKSPLASHES,
-  HARDWARE, KITCHEN_EXTRAS, DOORS, TV_LAYOUTS, LIMITS,
+  SHAPES, UPPERS, BOARDS, COUNTERTOPS, COUNTER_COLORS, BACKSPLASHES,
+  HARDWARE, KITCHEN_EXTRAS, DOORS, TV_LAYOUTS, LIMITS, boardOf, colorOptions, validColor,
 } from './options.js'
 
 const Services = ({ cfg, set }) => (
@@ -12,19 +12,34 @@ const Services = ({ cfg, set }) => (
   </Section>
 )
 
-const Style = ({ cfg, set }) => (
-  <>
-    <Section title="Хаалганы материал" hint="₮ тэмдэг олон байх тусам үнэтэй">
-      <Choice options={FACADES} value={cfg.facade} onChange={(v) => set({ facade: v })} />
-    </Section>
-    <Section title="Өнгө">
-      <Swatches options={FACADE_COLORS} value={cfg.facadeColor} onChange={(v) => set({ facadeColor: v })} />
-    </Section>
-    <Section title="Нугас, татуурга">
-      <Choice options={HARDWARE} value={cfg.hardware} onChange={(v) => set({ hardware: v })} />
-    </Section>
-  </>
-)
+// Хавтан солиход тухайн хавтанд байхгүй өнгийг эхний өнгөөр солино
+const pickBoard = (cfg, set) => (facade) => {
+  const patch = { facade, facadeColor: validColor(facade, cfg.facadeColor) }
+  if ('upperColor' in cfg) patch.upperColor = validColor(facade, cfg.upperColor)
+  set(patch)
+}
+
+const Style = ({ cfg, set, twoTone = false }) => {
+  const colors = colorOptions(boardOf(cfg.facade).colors)
+  return (
+    <>
+      <Section title="Хаалганы хавтан" hint="₮ тэмдэг олон байх тусам үнэтэй">
+        <Choice options={BOARDS} value={cfg.facade} onChange={pickBoard(cfg, set)} cols={1} />
+      </Section>
+      <Section title={twoTone ? 'Доод шүүгээний өнгө' : 'Өнгө'}>
+        <Swatches options={colors} value={cfg.facadeColor} onChange={(v) => set({ facadeColor: v })} />
+      </Section>
+      {twoTone && (
+        <Section title="Дээд шүүгээний өнгө" hint="Доодтой ижил эсвэл өөр өнгө">
+          <Swatches options={colors} value={cfg.upperColor} onChange={(v) => set({ upperColor: v })} />
+        </Section>
+      )}
+      <Section title="Нугас, бариул">
+        <Choice options={HARDWARE} value={cfg.hardware} onChange={(v) => set({ hardware: v })} />
+      </Section>
+    </>
+  )
+}
 
 const dims = (type, cfg, set, fields) =>
   fields.map(([key, label]) => (
@@ -64,6 +79,9 @@ export function getSteps(type, cfg, set) {
               {dims('kitchen', cfg, set, walls)}
               {cfg.island && dims('kitchen', cfg, set, [['islandLen', 'Арлын урт']])}
             </Section>
+            <Section title="Таазны өндөр" hint="Шалнаас тааз хүртэл. Ихэнх байранд 250–280 см">
+              {dims('kitchen', cfg, set, [['H', 'Өндөр']])}
+            </Section>
             <Section title="Дээд шүүгээ">
               <Choice options={UPPERS} value={cfg.uppers} onChange={(v) => set({ uppers: v })} cols={3} />
             </Section>
@@ -74,7 +92,7 @@ export function getSteps(type, cfg, set) {
         title: 'Загвар',
         body: (
           <>
-            <Style cfg={cfg} set={set} />
+            <Style cfg={cfg} set={set} twoTone={cfg.uppers !== 'none'} />
             <Section title="Тавцан">
               <Choice options={COUNTERTOPS} value={cfg.countertop} onChange={(v) => set({ countertop: v })} cols={1} />
               <Swatches options={COUNTER_COLORS} value={cfg.counterColor} onChange={(v) => set({ counterColor: v })} />

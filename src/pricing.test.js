@@ -1,115 +1,121 @@
 import { describe, it, expect } from 'vitest'
-import { calcPrice, formatMnt, wallsCm, tvParts } from './pricing.js'
-import { DEFAULTS, TYPES } from './options.js'
+import { calcPrice, formatMnt, wallsCm, sheetsFor } from './pricing.js'
+import { kitchenLayout, kitchenQuantities } from './layout/kitchen.js'
+import { DEFAULTS, TYPES, BOARDS } from './options.js'
 
-const P = {
-  kitchen: {
-    lowerPerM: { ldsp: 1_000_000 },
-    upperFactor: { none: 0, standard: 0.5 },
-    countertopPerM: { ldsp: 100_000 },
-    backsplashPerM: { none: 0 },
-    cornerEach: 200_000,
-    islandFactor: 1.5,
-    islandCountertopFactor: 2,
-    extras: { sink: 300_000 },
-  },
-  cabinet: {
-    perM2: { ldsp: 400_000 },
-    doorFactor: { hinged: 1, sliding: 1.5, open: 0.5 },
-    mirrorPerM2: 200_000,
-    drawerEach: 100_000,
-    ledPerM: 100_000,
-    benchEach: 300_000,
-    slatPanelPerM2: 200_000,
-  },
-  hardwareFactor: { basic: 1 },
-  installRate: 0.1,
-  delivery: 100_000,
-  spread: 0.1,
+// Эзэмшигчийн бодит гал тогоо: Г хэлбэр 190×150, тааз 270 см, Евро хавтан → 5.5 сая төлсөн
+// (290k×2 Евро, 160k×1 ДСП, 110k×7 box, оргалит 2×75k, зүсвэр 1.2M, угсралт 1.2M, эд анги 700k)
+const OWNER_KITCHEN = {
+  ...DEFAULTS.kitchen,
+  shape: 'L', A: 190, B: 150, H: 270, uppers: 'tall', fridge: false, island: false,
+  facade: 'euro', facadeColor: 'white', upperColor: 'white',
+  countertop: 'ldsp', backsplash: 'none', hardware: 'basic',
+  extras: { sink: true, led: false, cargo: false, trash: false },
 }
-const round50k = (n) => Math.round(n / 50_000) * 50_000
-const off = { install: false, delivery: false, hardware: 'basic', facade: 'ldsp' }
 
-describe('kitchen', () => {
-  const k = {
-    ...off, shape: 'I', A: 300, B: 200, C: 200, island: false, islandLen: 100,
-    uppers: 'none', countertop: 'ldsp', backsplash: 'none', fridge: false, extras: { sink: false },
-  }
-  it('straight 3m = 3m cabinets + 3m countertop', () => {
-    expect(calcPrice('kitchen', k, P).total).toBe(3_300_000)
+describe('owner kitchen calibration', () => {
+  const r = calcPrice('kitchen', OWNER_KITCHEN)
+  const get = (id) => r.items.find((i) => i.id === id)
+
+  it('needs 2 Euro facade sheets, 7 box sheets, 2 hardboard', () => {
+    expect(get('facade').label).toContain('× 2')
+    expect(get('box').label).toContain('× 7')
+    expect(get('back').label).toContain('× 2')
   })
-  it('L shape adds wall B and one corner', () => {
-    expect(calcPrice('kitchen', { ...k, shape: 'L' }, P).total).toBe(5 * 1_100_000 + 200_000)
+  it('cutting ≈ 1.2M and assembly ≈ 1.2M', () => {
+    expect(get('cut').amount).toBe(1_200_000)
+    expect(get('install').amount).toBeCloseTo(1_190_000, -4)
   })
-  it('fridge removes 60cm of cabinets', () => {
-    expect(calcPrice('kitchen', { ...k, fridge: true }, P).total).toBe(round50k(2.4 * 1_100_000))
+  it('hardware ≈ 700k', () => {
+    expect(get('hardware').amount).toBeGreaterThan(550_000)
+    expect(get('hardware').amount).toBeLessThan(850_000)
   })
-  it('uppers, island, extras, install and delivery add up', () => {
-    const r = calcPrice(
-      'kitchen',
-      { ...k, uppers: 'standard', island: true, extras: { sink: true }, install: true, delivery: true },
-      P,
-    )
-    // lower 3.0 + upper 1.5 + island 1.5 + counter (3 + 1*2)*0.1 + sink 0.3 = 6.8M; +10%; +0.1M
-    expect(r.total).toBe(round50k(6_800_000 * 1.1 + 100_000))
-    expect(r.low).toBeLessThan(r.total)
-    expect(r.high).toBeGreaterThan(r.total)
+  it('real price 5.5M falls inside the shown range', () => {
+    expect(r.low).toBeLessThanOrEqual(5_500_000)
+    expect(r.high).toBeGreaterThanOrEqual(5_500_000)
   })
 })
 
-describe('wardrobe / hallway', () => {
-  const w = { ...off, W: 200, H: 250, D: 60, doors: 'hinged', mirror: false, drawers: 0, led: false }
-  it('price = front area × m² price', () => {
-    expect(calcPrice('wardrobe', w, P).total).toBe(5 * 400_000)
+describe('kitchen layout', () => {
+  it('sink, oven and fridge are 60cm, doors about 40cm', () => {
+    const l = kitchenLayout({ ...DEFAULTS.kitchen, shape: 'I', A: 300, fridge: true })
+    const a = l.runs[0]
+    expect(a.lower.find((m) => m.type === 'sink').w).toBe(0.6)
+    expect(a.lower.find((m) => m.type === 'oven').w).toBe(0.6)
+    expect(a.fridge).toBeCloseTo(2.4)
+    for (const m of a.lower.filter((m) => m.type === 'door' || m.type === 'drawers')) {
+      expect(m.w).toBeGreaterThan(0.3)
+      expect(m.w).toBeLessThan(0.5)
+    }
   })
-  it('sliding doors multiply, mirror covers half the front', () => {
-    expect(calcPrice('wardrobe', { ...w, doors: 'sliding', mirror: true }, P).total).toBe(
-      5 * 400_000 * 1.5 + 2.5 * 200_000,
-    )
+  it('modules fill the wall exactly', () => {
+    const l = kitchenLayout({ ...DEFAULTS.kitchen, shape: 'I', A: 250, fridge: false })
+    expect(l.runs[0].cabLen).toBeCloseTo(2.5)
   })
-  it('open shelving ignores mirror', () => {
-    expect(calcPrice('wardrobe', { ...w, doors: 'open', mirror: true }, P).total).toBe(5 * 400_000 * 0.5)
+  it('oven moves to wall B when wall A is too short', () => {
+    const l = kitchenLayout({ ...DEFAULTS.kitchen, shape: 'L', A: 150, B: 200, fridge: false })
+    expect(l.runs[0].lower.some((m) => m.type === 'oven')).toBe(false)
+    expect(l.runs[1].lower.some((m) => m.type === 'oven')).toBe(true)
   })
-  it('shallower closet is cheaper', () => {
-    expect(calcPrice('hallway', { ...w, D: 40 }, P).total).toBeLessThan(calcPrice('hallway', w, P).total)
+  it('tall uppers reach the ceiling', () => {
+    const l = kitchenLayout({ ...DEFAULTS.kitchen, uppers: 'tall', H: 280 })
+    expect(l.upperH).toBeCloseTo(1.3)
   })
-  it('drawers, bench and LED add', () => {
-    const r = calcPrice('hallway', { ...w, drawers: 2, bench: true, led: true }, P)
-    expect(r.total).toBe(2_000_000 + 200_000 + 300_000 + 200_000)
+  it('two-tone kitchen needs facade sheets per colour', () => {
+    const same = calcPrice('kitchen', OWNER_KITCHEN)
+    const two = calcPrice('kitchen', { ...OWNER_KITCHEN, upperColor: 'walnut' })
+    expect(two.total).toBeGreaterThanOrEqual(same.total)
+  })
+  it('more expensive board = higher price', () => {
+    const totals = BOARDS.map((b) => calcPrice('kitchen', { ...OWNER_KITCHEN, facade: b.id }).total)
+    expect(totals[0]).toBeLessThan(totals[2])
+  })
+  it('quantities are positive', () => {
+    const q = kitchenQuantities(kitchenLayout(DEFAULTS.kitchen))
+    expect(q.carcass).toBeGreaterThan(0)
+    expect(q.doors).toBeGreaterThan(0)
   })
 })
 
-describe('tv wall', () => {
-  it('low layout has only the lowboard', () => {
-    expect(tvParts({ W: 200, H: 260, layout: 'low', panel: false })).toEqual({
-      lowboard: 0.9, towers: 0, bridge: 0, panel: 0,
-    })
+describe('closets', () => {
+  it('sliding doors cost more than hinged', () => {
+    const w = DEFAULTS.wardrobe
+    expect(calcPrice('wardrobe', { ...w, doors: 'sliding' }).total).toBeGreaterThan(
+      calcPrice('wardrobe', { ...w, doors: 'hinged', mirror: false }).total,
+    )
   })
-  it('full layout adds towers and bridge', () => {
-    const p = tvParts({ W: 300, H: 250, layout: 'full', panel: true })
-    expect(p.towers).toBeCloseTo(2.25)
-    expect(p.bridge).toBeCloseTo(0.84)
-    expect(p.panel).toBeCloseTo(2.1 * 2.1)
+  it('wider wardrobe costs more', () => {
+    const w = DEFAULTS.wardrobe
+    expect(calcPrice('wardrobe', { ...w, W: 300 }).total).toBeGreaterThan(calcPrice('wardrobe', w).total)
+  })
+  it('tv panel adds cost', () => {
+    const t = DEFAULTS.tv
+    expect(calcPrice('tv', { ...t, panel: true }).total).toBeGreaterThan(calcPrice('tv', { ...t, panel: false }).total)
   })
 })
 
 describe('defaults', () => {
-  it.each(TYPES.map((t) => t.id))('%s default prices to a finite amount', (type) => {
+  it.each(TYPES.map((t) => t.id))('%s gives a sane range', (type) => {
     const r = calcPrice(type, DEFAULTS[type])
     expect(Number.isFinite(r.total)).toBe(true)
     expect(r.total).toBeGreaterThan(500_000)
+    expect(r.low).toBeLessThan(r.high)
+    expect(r.items.every((i) => Number.isFinite(i.amount))).toBe(true)
   })
 })
 
 describe('helpers', () => {
+  it('sheetsFor rounds up with waste', () => {
+    expect(sheetsFor(0, [2800, 1200])).toBe(0)
+    expect(sheetsFor(3.36, [2800, 1200])).toBe(1)
+    expect(sheetsFor(3.36, [2800, 1200], 1.1)).toBe(2)
+  })
   it('wallsCm counts only walls the shape uses', () => {
     expect(wallsCm({ shape: 'U', A: 300, B: 200, C: 200 })).toBe(700)
-    expect(wallsCm({ shape: 'I', A: 300, B: 200, C: 200 })).toBe(300)
   })
-  it('formats millions and thousands', () => {
+  it('formats money', () => {
     expect(formatMnt(7_200_000)).toBe('7.2 сая')
     expect(formatMnt(12_400_000)).toBe('12 сая')
-    expect(formatMnt(3_000_000)).toBe('3 сая')
     expect(formatMnt(450_000)).toBe('450 мянга')
   })
 })

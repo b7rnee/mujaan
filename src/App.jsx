@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  TYPES, DEFAULTS, LIMITS, SHAPES, UPPERS, FACADES, FACADE_COLORS, COUNTERTOPS,
-  COUNTER_COLORS, BACKSPLASHES, HARDWARE, DOORS, TV_LAYOUTS, byId,
+  TYPES, DEFAULTS, LIMITS, SHAPES, UPPERS, BOARDS, COUNTERTOPS,
+  COUNTER_COLORS, BACKSPLASHES, HARDWARE, DOORS, TV_LAYOUTS, byId, validColor,
 } from './options.js'
 import { calcPrice, formatMnt } from './pricing.js'
 import { getSteps } from './steps.jsx'
@@ -10,7 +10,7 @@ import { TypeIcon } from './components/icons.jsx'
 const Scene = lazy(() => import('./three/Scene.jsx'))
 
 const ENUMS = {
-  shape: SHAPES, uppers: UPPERS, facade: FACADES, facadeColor: FACADE_COLORS, countertop: COUNTERTOPS,
+  shape: SHAPES, uppers: UPPERS, facade: BOARDS, countertop: COUNTERTOPS,
   counterColor: COUNTER_COLORS, backsplash: BACKSPLASHES, hardware: HARDWARE, doors: DOORS, layout: TV_LAYOUTS,
 }
 
@@ -31,6 +31,8 @@ function sanitize(type, raw) {
       for (const ek of Object.keys(def)) if (typeof v[ek] === 'boolean') out[k][ek] = v[ek]
     } else out[k] = v
   }
+  out.facadeColor = validColor(out.facade, out.facadeColor)
+  if ('upperColor' in out) out.upperColor = validColor(out.facade, out.upperColor)
   return out
 }
 
@@ -255,12 +257,12 @@ function PriceBar({ price, typeLabel, onClick }) {
         className="flex w-full items-center gap-3 rounded-3xl bg-ink px-5 py-3.5 text-left text-white shadow-[0_12px_40px_-10px_rgba(31,42,36,.6)] active:scale-[0.99]"
       >
         <span className="min-w-0 flex-1">
-          <span className="block text-[12px] font-bold uppercase tracking-wider text-clay-light">{typeLabel} · ойролцоогоор</span>
-          <span key={price.total} className="block animate-[pop_.3s_ease] truncate text-[1.65rem] font-extrabold leading-tight tabular-nums">
+          <span className="block truncate text-[11px] font-bold uppercase tracking-wider text-clay-light">{typeLabel} · ойролцоо үнэ</span>
+          <span key={price.total} className="block animate-[pop_.3s_ease] whitespace-nowrap text-[1.3rem] font-extrabold leading-tight tabular-nums sm:text-[1.6rem]">
             {formatMnt(price.low)} – {formatMnt(price.high)} ₮
           </span>
         </span>
-        <span className="shrink-0 rounded-full bg-white/12 px-3 py-2 text-sm font-extrabold">Задаргаа</span>
+        <span className="shrink-0 rounded-full bg-white/12 px-3 py-2 text-[13px] font-extrabold">Задаргаа ›</span>
       </button>
     </div>
   )

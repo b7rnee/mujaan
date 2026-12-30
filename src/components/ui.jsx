@@ -105,7 +105,11 @@ export function Swatches({ options, value, onChange }) {
           <button key={o.id} type="button" onClick={() => onChange(o.id)} aria-pressed={on} className="flex w-16 flex-col items-center gap-1.5">
             <span
               className={`size-12 rounded-full border border-black/10 shadow-inner transition ${on ? 'ring-4 ring-ink ring-offset-2 ring-offset-cream' : ''}`}
-              style={{ background: o.hex }}
+              style={{
+                background: o.wood
+                  ? `repeating-linear-gradient(95deg, ${o.hex} 0 5px, color-mix(in srgb, ${o.hex} 82%, #000) 5px 7px, ${o.hex} 7px 11px)`
+                  : o.hex,
+              }}
             />
             <span className={`text-xs ${on ? 'font-extrabold' : 'text-muted'}`}>{o.label}</span>
           </button>

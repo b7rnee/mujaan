@@ -6,27 +6,51 @@ export const TYPES = [
   { id: 'hallway', label: 'Коридор', icon: 'hallway' },
 ]
 
-// ───────── Бүгдэд ─────────
-export const FACADES = [
-  { id: 'ldsp', label: 'ЛДСП', hint: 'Хамгийн хямд, бат бөх', tier: 1, rough: 0.62 },
-  { id: 'mdf', label: 'МДФ будгаар', hint: 'Гөлгөр, матовый', tier: 2, rough: 0.42 },
-  { id: 'acryl', label: 'Акрил гялгар', hint: 'Гялалзсан, орчин үеийн', tier: 3, rough: 0.06 },
-  { id: 'veneer', label: 'Модон шпон', hint: 'Жинхэнэ модон өнгөлгөө', tier: 4, rough: 0.72 },
-]
+// ───────── Өнгө (wood = 3D дээр модны судалтай) ─────────
+export const COLORS = {
+  white: { label: 'Цагаан', hex: '#f3f1ec' },
+  grey: { label: 'Саарал', hex: '#b7b8b4' },
+  concrete: { label: 'Бетон', hex: '#9d9a93' },
+  oak: { label: 'Царс', hex: '#c69a68', wood: true },
+  seaside: { label: 'Sea side', hex: '#c2b39b', wood: true },
+  darkwood: { label: 'Хар хүрэн мод', hex: '#5a3d2b', wood: true },
+  whiteMatt: { label: 'Цагаан матт', hex: '#f1efe9' },
+  cream: { label: 'Цөцгий', hex: '#e8ddc8' },
+  greyMatt: { label: 'Саарал матт', hex: '#a9aaa6' },
+  sage: { label: 'Ногоон', hex: '#94a389' },
+  navy: { label: 'Хөх', hex: '#34445b' },
+  graphite: { label: 'Графит', hex: '#3a3c3f' },
+  cashmere: { label: 'Кашемир', hex: '#d5c8b5' },
+  anthracite: { label: 'Антрацит', hex: '#45484b' },
+  naturalOak: { label: 'Царс натурал', hex: '#b88a5a', wood: true },
+  walnut: { label: 'Хушга', hex: '#6b4a34', wood: true },
+}
+export const colorOf = (id) => COLORS[id] ?? COLORS.white
+export const colorOptions = (ids) => ids.map((id) => ({ id, ...COLORS[id] }))
 
-export const FACADE_COLORS = [
-  { id: 'white', label: 'Цагаан', hex: '#f3f1ec' },
-  { id: 'cream', label: 'Цөцгий', hex: '#e9dfcc' },
-  { id: 'grey', label: 'Саарал', hex: '#b9bab5' },
-  { id: 'sage', label: 'Ногоон', hex: '#9aa88c' },
-  { id: 'navy', label: 'Хөх', hex: '#33435a' },
-  { id: 'black', label: 'Хар', hex: '#2c2e30' },
-  { id: 'oak', label: 'Царс', hex: '#c09466' },
-  { id: 'walnut', label: 'Хушга', hex: '#6e4b34' },
+// ───────── Хаалганы хавтан ─────────
+export const BOARDS = [
+  {
+    id: 'ru_dsp', label: 'Орос ДСП', hint: '1 хавтан ≈ 150–180 мянга', tier: 1, rough: 0.6,
+    colors: ['white', 'grey', 'oak', 'seaside', 'darkwood', 'concrete'],
+  },
+  {
+    id: 'hansol', label: 'Hansol МДФ матт', hint: 'Солонгос, гөлгөр матт гадаргуу', tier: 2, rough: 0.4,
+    colors: ['whiteMatt', 'cream', 'greyMatt', 'sage', 'navy', 'graphite'],
+  },
+  {
+    id: 'euro', label: 'Евро хавтан', hint: '1 хавтан ≈ 290–400 мянга', tier: 3, rough: 0.45,
+    colors: ['white', 'cashmere', 'anthracite', 'naturalOak', 'walnut', 'darkwood'],
+  },
 ]
+export const boardOf = (id) => BOARDS.find((b) => b.id === id) ?? BOARDS[0]
+export const validColor = (boardId, colorId) => {
+  const b = boardOf(boardId)
+  return b.colors.includes(colorId) ? colorId : b.colors[0]
+}
 
 export const HARDWARE = [
-  { id: 'basic', label: 'Энгийн', hint: 'Хятад нугас, татуурга' },
+  { id: 'basic', label: 'Энгийн', hint: 'Хятад нугас, бариул' },
   { id: 'premium', label: 'Брэнд', hint: 'Blum, Hettich: зөөлөн хаалттай' },
 ]
 
@@ -39,12 +63,12 @@ export const SHAPES = [
 
 export const UPPERS = [
   { id: 'none', label: 'Байхгүй', hint: 'Зөвхөн доод шүүгээ' },
-  { id: 'standard', label: 'Энгийн', hint: '72 см өндөр' },
-  { id: 'tall', label: 'Тааз хүртэл', hint: '90 см, илүү багтаамжтай' },
+  { id: 'standard', label: 'Энгийн', hint: '80 см өндөр' },
+  { id: 'tall', label: 'Тааз хүртэл', hint: 'Таазанд тулна' },
 ]
 
 export const COUNTERTOPS = [
-  { id: 'ldsp', label: 'ЛДСП тавцан', hint: 'Хямд, түгээмэл', tier: 1, thick: 0.038, rough: 0.55 },
+  { id: 'ldsp', label: 'ДСП тавцан', hint: 'Хямд, түгээмэл', tier: 1, thick: 0.038, rough: 0.55 },
   { id: 'acrylStone', label: 'Хиймэл чулуу', hint: 'Залгаасгүй, цэвэрлэхэд амар', tier: 2, thick: 0.03, rough: 0.25 },
   { id: 'quartz', label: 'Кварц чулуу', hint: 'Хамгийн бат, халуунд тэсвэртэй', tier: 3, thick: 0.02, rough: 0.12 },
 ]
@@ -53,12 +77,12 @@ export const COUNTER_COLORS = [
   { id: 'white', label: 'Цагаан', hex: '#efede8' },
   { id: 'concrete', label: 'Бетон', hex: '#9c9a95' },
   { id: 'black', label: 'Хар', hex: '#26272a' },
-  { id: 'oak', label: 'Модон', hex: '#ad8053' },
+  { id: 'oak', label: 'Модон', hex: '#ad8053', wood: true },
 ]
 
 export const BACKSPLASHES = [
   { id: 'none', label: 'Байхгүй', hint: 'Ханаа будна' },
-  { id: 'ldsp', label: 'ЛДСП хавтан', hint: 'Тавцантай ижил' },
+  { id: 'ldsp', label: 'ДСП хавтан', hint: 'Тавцантай ижил' },
   { id: 'tile', label: 'Плита', hint: 'Сонгодог' },
   { id: 'glass', label: 'Хатуу шил', hint: 'Гялалзсан' },
 ]
@@ -85,7 +109,7 @@ export const TV_LAYOUTS = [
 
 // ───────── Хэмжээний хязгаар (см) ─────────
 export const LIMITS = {
-  kitchen: { A: [120, 600], B: [120, 500], C: [120, 500], islandLen: [100, 300] },
+  kitchen: { A: [120, 600], B: [120, 500], C: [120, 500], H: [230, 320], islandLen: [100, 300] },
   wardrobe: { W: [80, 500], H: [180, 300], D: [40, 70] },
   hallway: { W: [60, 300], H: [180, 280], D: [30, 60] },
   tv: { W: [120, 500], H: [200, 300] },
@@ -96,25 +120,25 @@ const COMMON = { hardware: 'basic', install: true, delivery: true }
 export const DEFAULTS = {
   kitchen: {
     ...COMMON,
-    shape: 'L', A: 300, B: 220, C: 200, island: false, islandLen: 160,
-    uppers: 'standard', facade: 'mdf', facadeColor: 'white',
-    countertop: 'acrylStone', counterColor: 'concrete', backsplash: 'tile', fridge: true,
+    shape: 'L', A: 300, B: 200, C: 200, H: 270, island: false, islandLen: 160,
+    uppers: 'tall', facade: 'ru_dsp', facadeColor: 'white', upperColor: 'white',
+    countertop: 'ldsp', counterColor: 'concrete', backsplash: 'tile', fridge: true,
     extras: { sink: true, led: false, cargo: false, trash: false },
   },
   wardrobe: {
     ...COMMON,
     W: 240, H: 250, D: 60, doors: 'sliding', mirror: true, drawers: 2, led: false,
-    facade: 'ldsp', facadeColor: 'white',
+    facade: 'ru_dsp', facadeColor: 'white',
   },
   hallway: {
     ...COMMON,
     W: 160, H: 220, D: 40, doors: 'hinged', mirror: true, drawers: 0, led: false, bench: true,
-    facade: 'ldsp', facadeColor: 'oak',
+    facade: 'ru_dsp', facadeColor: 'oak',
   },
   tv: {
     ...COMMON,
     W: 300, H: 260, layout: 'full', panel: true, drawers: 2, led: true,
-    facade: 'mdf', facadeColor: 'grey',
+    facade: 'hansol', facadeColor: 'greyMatt',
   },
 }
 
