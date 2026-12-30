@@ -55,8 +55,42 @@ function CameraRig({ info, frameKey }) {
   return null
 }
 
+// Дэвсгэр, гэрэл, зөөлөн сүүдэр, тусгал: тохируулагч болон нүүр хуудасны 3D хоёулаа ашиглана
+export function Studio({ cx }) {
+  return (
+    <>
+      <color attach="background" args={[BG]} />
+      <fog attach="fog" args={[BG, 12, 30]} />
+      <hemisphereLight args={['#f7f9fb', '#b8ad9a', 0.6]} />
+      <directionalLight
+        position={[cx + 3, 5.5, 5]}
+        intensity={1.6}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-6}
+        shadow-camera-right={6}
+        shadow-camera-top={6}
+        shadow-camera-bottom={-6}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
+      />
+      {/* Зөөлөн, бодит сүүдэр (PCSS): шүүгээний доор, хоорондох сүүдэр хурц биш */}
+      <SoftShadows size={14} samples={8} focus={0.6} />
+      <Environment resolution={256}>
+        <color attach="background" args={['#d4d8da']} />
+        <Lightformer intensity={2} position={[0, 4, 3]} scale={[10, 4, 1]} />
+        <Lightformer intensity={1.2} position={[-5, 2, 2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
+        <Lightformer intensity={1.1} position={[5, 2, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} color="#fff3e0" />
+        {/* урд талын «цонх»: гялгар хаалган дээр тусгал үүсгэнэ */}
+        <Lightformer form="rect" intensity={1.6} position={[1.5, 2.2, 6]} rotation-y={Math.PI} scale={[2.5, 1.6, 1]} />
+        <Lightformer intensity={0.6} position={[0, -1, 0]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} color="#d6c8b0" />
+      </Environment>
+    </>
+  )
+}
+
 // Шал ба ар хана л үлдээнэ: хажуу хана харах өнцгийг хаадаг
-function Room({ info }) {
+export function Room({ info }) {
   const roomH = info.ceiling ?? 2.7
   const pad = 2.5
   const x0 = info.minX - pad
@@ -190,32 +224,7 @@ export default function Scene({ type, cfg, open, captureRef }) {
           gl.toneMapping = THREE.NeutralToneMapping
         }}
       >
-        <color attach="background" args={[BG]} />
-        <fog attach="fog" args={[BG, 12, 30]} />
-        <hemisphereLight args={['#f7f9fb', '#b8ad9a', 0.6]} />
-        <directionalLight
-          position={[cx + 3, 5.5, 5]}
-          intensity={1.6}
-          castShadow
-          shadow-mapSize={[2048, 2048]}
-          shadow-camera-left={-6}
-          shadow-camera-right={6}
-          shadow-camera-top={6}
-          shadow-camera-bottom={-6}
-          shadow-bias={-0.0004}
-          shadow-normalBias={0.02}
-        />
-        {/* Зөөлөн, бодит сүүдэр (PCSS): шүүгээний доор, хоорондох сүүдэр хурц биш */}
-        <SoftShadows size={14} samples={8} focus={0.6} />
-        <Environment resolution={256}>
-          <color attach="background" args={['#d4d8da']} />
-          <Lightformer intensity={2} position={[0, 4, 3]} scale={[10, 4, 1]} />
-          <Lightformer intensity={1.2} position={[-5, 2, 2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
-          <Lightformer intensity={1.1} position={[5, 2, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} color="#fff3e0" />
-          {/* урд талын «цонх»: гялгар хаалган дээр тусгал үүсгэнэ */}
-          <Lightformer form="rect" intensity={1.6} position={[1.5, 2.2, 6]} rotation-y={Math.PI} scale={[2.5, 1.6, 1]} />
-          <Lightformer intensity={0.6} position={[0, -1, 0]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} color="#d6c8b0" />
-        </Environment>
+        <Studio cx={cx} />
 
         <Room info={info} />
         {type === 'kitchen' && <Kitchen3D cfg={cfg} />}

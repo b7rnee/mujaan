@@ -165,7 +165,7 @@ export function ActionBar({ canBack, atSummary, last, busy, onBack, onNext, onPd
         type="button"
         disabled={busy}
         onClick={atSummary ? onPdf : onNext}
-        className="h-12 flex-1 rounded-full bg-pine px-5 text-[15px] font-semibold text-white shadow-[0_2px_0_#ad081b] active:translate-y-px disabled:opacity-60"
+        className="h-12 flex-1 rounded-full bg-pine px-5 text-[15px] font-semibold text-white shadow-[0_2px_0_#000] active:translate-y-px disabled:opacity-60"
       >
         {atSummary ? (busy ? 'PDF бэлдэж байна…' : 'PDF татах') : last ? 'Үнийг харах' : 'Дараагийн алхам'}
       </button>
@@ -231,6 +231,6 @@ export function SceneLoading() {
   )
 }
 
-function Logo({ className }) {
+export function Logo({ className }) {
   return <img src="/icon-192.png" alt="" aria-hidden="true" className={`rounded-lg ${className}`} />
 }

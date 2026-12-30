@@ -5,8 +5,8 @@ const W = 1240 // A4, 150 dpi
 const H = 1754
 const M = 70
 const C = {
-  pine: '#e60023',
-  pineSoft: '#ad081b',
+  pine: '#111111',
+  pineSoft: '#3a3a3a',
   brass: '#111111',
   brassLight: '#ffffff',
   ink: '#111111',

@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
-/* Pinterest-ийн өнгө: улаан + хар + цагаан + саарал */
+/* Улаан зөвхөн лого дээр; товч, сонголт, шошго нь хар + саарал (3D загварыг дарахгүй) */
 @theme {
   --font-sans: "Golos Text", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Unbounded", "Golos Text", ui-sans-serif, sans-serif;
   --color-stone: #ffffff;
   --color-sheet: #ffffff;
-  --color-pine: #e60023;
-  --color-pine-soft: #ad081b;
+  --color-pine: #111111;
+  --color-pine-soft: #3a3a3a;
   --color-mist: #efefef;
   --color-brass: #111111;
   --color-brass-light: #ffffff;
@@ -31,7 +31,7 @@ button { cursor: pointer; }
   background-repeat: repeat-x;
 }
 
-/* 3D дээрх хэмжээний шошго: улаан дэвсгэр, цагаан зураас */
+/* 3D дээрх хэмжээний шошго: хар дэвсгэр, цагаан зураас */
 .dim-tag {
   display: inline-flex;
   align-items: baseline;
@@ -67,7 +67,12 @@ input[type=number] { -moz-appearance: textfield; }
 }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sheet-up { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+/* Нүүр хуудас: гүйлгэхэд хэсгүүд доороос зөөлөн гарч ирнэ */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+.reveal.in { opacity: 1; transform: none; }
+
 @media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 

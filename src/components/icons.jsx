@@ -33,7 +33,7 @@ export function TypeIcon({ id, className = 'size-7' }) {
 
 // Дээрээс харсан гал тогооны хэлбэр
 export function ShapeIcon({ id, on }) {
-  const c = on ? '#e60023' : '#b5b5b5'
+  const c = on ? '#111111' : '#b5b5b5'
   const wall = '#c3c9ce'
   return (
     <svg viewBox="0 0 64 44" className="h-11 w-16">

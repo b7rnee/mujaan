@@ -7,6 +7,7 @@ import { calcPrice, formatMnt } from './pricing.js'
 import { getSteps } from './steps.jsx'
 import { Shell, TopBar, TypeSheet, SceneButton, StepNav, ActionBar, Summary, SceneLoading } from './AppView.jsx'
 import { describe } from './specs.js'
+import Home from './Home.jsx'
 
 const Scene = lazy(() => import('./three/Scene.jsx'))
 
@@ -62,6 +63,8 @@ export default function App() {
     cfgs[type] = cfg
     return { type, cfgs }
   })
+  // Холбоосонд тохиргоо байвал шууд тооцоолуур, үгүй бол нүүр хуудас
+  const [view, setView] = useState(() => (location.hash.length > 1 ? 'app' : 'home'))
   const [step, setStep] = useState(0)
   const [open, setOpen] = useState(false)
   const [typeSheet, setTypeSheet] = useState(false)
@@ -79,8 +82,24 @@ export default function App() {
   const atSummary = step >= steps.length
 
   useEffect(() => {
-    history.replaceState(null, '', `#${encode(type, cfg)}`)
-  }, [type, cfg])
+    if (view === 'app') history.replaceState(null, '', `#${encode(type, cfg)}`)
+  }, [type, cfg, view])
+
+  // Утасны «буцах» товч: тооцоолуураас нүүр хуудас руу
+  useEffect(() => {
+    const onPop = () => setView(location.hash.length > 1 ? 'app' : 'home')
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  // Нүүр хуудаснаас тооцоолуур руу: сонгосон төрөл, жишээ загвар байвал түүнээс эхэлнэ
+  const start = (typeId, preset) => {
+    setState((s) => ({ type: typeId, cfgs: preset ? { ...s.cfgs, [typeId]: structuredClone(preset) } : s.cfgs }))
+    setStep(0)
+    history.pushState(null, '', `#t=${typeId}`)
+    setView('app')
+    window.scrollTo(0, 0)
+  }
 
   useEffect(() => {
     if (!toast) return
@@ -152,6 +171,8 @@ export default function App() {
 
   const canOpen = type === 'wardrobe' || type === 'hallway'
   const titles = [...steps.map((s) => s.title), 'Үнэ']
+
+  if (view === 'home') return <Home onStart={start} />
 
   return (
     <>
