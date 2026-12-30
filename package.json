@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "pitch:shots": "node pitch/shots.mjs",
+    "pitch": "node pitch/build.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -20,6 +22,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.4.0",
+    "puppeteer-core": "^26.3.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
