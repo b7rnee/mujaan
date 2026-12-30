@@ -2,6 +2,7 @@
 // Хэрэглээ: npm run build && npx vite preview --port 4173, дараа нь npm run pitch:shots
 import puppeteer from 'puppeteer-core'
 import { mkdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 const BASE = process.env.BASE || 'http://localhost:4173'
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe'
@@ -9,7 +10,7 @@ const OUT = new URL('./img/', import.meta.url)
 mkdirSync(OUT, { recursive: true })
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-const file = (name) => new URL(name, OUT).pathname.replace(/^\/([A-Z]:)/, '$1')
+const file = (name) => fileURLToPath(new URL(name, OUT))
 
 const browser = await puppeteer.launch({
   executablePath: CHROME,
@@ -44,8 +45,14 @@ async function pickStep(page, index) {
 }
 
 // Том дэлгэцийн нүүрний 3D
+// «эргүүлж үзээрэй» шошгыг нууж, зөвхөн 3D хайрцгийг авна
 const desk = await open({ width: 1280, height: 800, deviceScaleFactor: 2 })
-await desk.screenshot({ path: file('hero.png') })
+const hero = await desk.evaluateHandle(() => {
+  const badge = [...document.querySelectorAll('span')].find((s) => s.textContent.includes('эргүүлж үзээрэй'))
+  badge.style.display = 'none'
+  return badge.parentElement
+})
+await hero.asElement().screenshot({ path: file('hero.png') })
 await desk.close()
 
 // Утас

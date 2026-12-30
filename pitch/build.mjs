@@ -30,6 +30,8 @@ for (let i = 0; i < count; i++) {
 await browser.close()
 
 copyFileSync(pdf, join(copyDir, 'mujaan-hamtyn-ajillagaa.pdf'))
-const pages = (readFileSync(pdf, 'latin1').match(/\/Type\s*\/Page[^s]/g) || []).length
-console.log(`pages: ${pages}`)
-if (pages !== 3) process.exit(1)
+const raw = readFileSync(pdf, 'latin1')
+const pages = (raw.match(/\/Type\s*\/Page[^s]/g) || []).length
+const tel = (raw.match(/tel:\+97695041705/g) || []).length
+console.log(`pages: ${pages}, tel links: ${tel}`)
+if (pages !== 3 || tel < 2) process.exit(1)
