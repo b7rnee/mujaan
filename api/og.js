@@ -1,9 +1,9 @@
 // Хуваалцсан загварын урьдчилсан зураг (1200×630): төрөл, хэмжээ, хавтан, өнгө, үнийн хэмжээсийн шугам.
-// /api/og?t=kitchen&c=<base64>. Facebook, Messenger үүнийг og:image болгон харуулна.
+// /api/og?k=<богино код> эсвэл /api/og?t=kitchen&c=<base64>. Facebook, Messenger үүнийг og:image болгон харуулна.
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { ImageResponse } from '@vercel/og'
-import { shareMeta, decodeCfg } from '../src/share.js'
+import { shareMeta, readShareParams } from '../src/share.js'
 
 // Node.js орчин: edge дээр WebAssembly ажиллахгүй, файл уншиж чадахгүй байсан
 const asset = (name) => readFile(fileURLToPath(new URL(`./_assets/${name}`, import.meta.url)))
@@ -64,13 +64,8 @@ function card(m, logoSrc, origin) {
 
 export async function GET(req) {
   const url = new URL(req.url)
-  let raw = null
-  try {
-    raw = url.searchParams.get('c') ? decodeCfg(url.searchParams.get('c')) : null
-  } catch {
-    raw = null
-  }
-  const m = shareMeta(url.searchParams.get('t'), raw)
+  const { type, raw } = readShareParams(url.searchParams)
+  const m = shareMeta(type, raw)
   const [regular, bold, tugrik, logo] = await fonts
   const logoSrc = `data:image/png;base64,${Buffer.from(logo).toString('base64')}`
   return new ImageResponse(card(m, logoSrc, url.origin), {

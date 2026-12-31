@@ -9,13 +9,18 @@ describe('share links', () => {
     expect(decodeCfg(enc)).toEqual(cfg)
     expect(decodeCfg(enc.replace(/\+/g, ' '))).toEqual(cfg)
   })
-  it('share URL is /s with url-encoded query; app hash keeps the old #t=&c= form', () => {
+  it('share URL is the short /s/<code>; app hash keeps the old #t=&c= form', () => {
     const cfg = DEFAULTS.kitchen
     const url = new URL(shareUrl('https://mujaan.hoola.mn', 'kitchen', cfg))
-    expect(url.pathname).toBe('/s')
-    expect(url.searchParams.get('t')).toBe('kitchen')
-    expect(decodeCfg(url.searchParams.get('c'))).toEqual(cfg)
+    expect(url.pathname).toMatch(/^\/s\/1k[A-Za-z0-9_-]+$/)
+    expect(url.href.length).toBeLessThan(60)
     expect(appHash('kitchen', cfg)).toBe(`t=kitchen&c=${encodeCfg(cfg)}`)
+  })
+  it('falls back to the long /s?t=&c= link when the config cannot be shortened', () => {
+    const cfg = { ...DEFAULTS.kitchen, facadeColor: 'unicorn' }
+    const url = new URL(shareUrl('https://mujaan.hoola.mn', 'kitchen', cfg))
+    expect(url.pathname).toBe('/s')
+    expect(decodeCfg(url.searchParams.get('c'))).toEqual(cfg)
   })
   it('meta: title has type and price range, unknown type falls back to kitchen', () => {
     const m = shareMeta('kitchen', DEFAULTS.kitchen)
