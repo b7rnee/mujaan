@@ -2,18 +2,17 @@
 // гарчиг, үнэ, урьдчилсан зураг өгнө; хүнийг тэр дор нь /#t=&c= (тооцоолуур) руу шилжүүлнэ.
 import { shareMeta, decodeCfg } from '../src/share.js'
 
-export const config = { runtime: 'edge' }
-
 const BOT = /facebookexternalhit|facebot|meta-externalagent|twitterbot|telegrambot|whatsapp|slackbot|discordbot|linkedinbot|viber|skypeuripreview|kakaotalk|googlebot|bingbot|applebot|embedly|pinterest/i
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch])
 
-export default function handler(req) {
+export function GET(req) {
   const url = new URL(req.url)
   const t = url.searchParams.get('t') || 'kitchen'
   const c = (url.searchParams.get('c') || '').replace(/ /g, '+')
   const app = `${url.origin}/#t=${encodeURIComponent(t)}${c ? `&c=${c}` : ''}`
 
-  if (!BOT.test(req.headers.get('user-agent') || '')) return Response.redirect(app, 302)
+  // Ботод өгсөн хариуг CDN хадгалж хүнд өгөхгүйн тулд хадгалахгүй
+  if (!BOT.test(req.headers.get('user-agent') || '')) return new Response(null, { status: 302, headers: { location: app, 'cache-control': 'private, no-store' } })
 
   let raw = null
   try {
@@ -40,5 +39,5 @@ export default function handler(req) {
 <meta name="twitter:image" content="${esc(image)}">
 <meta http-equiv="refresh" content="0;url=${esc(app)}">
 </head><body><a href="${esc(app)}">${esc(m.title)}</a></body></html>`
-  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } })
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store' } })
 }

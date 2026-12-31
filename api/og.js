@@ -1,11 +1,12 @@
 // Хуваалцсан загварын урьдчилсан зураг (1200×630): төрөл, хэмжээ, хавтан, өнгө, үнийн хэмжээсийн шугам.
 // /api/og?t=kitchen&c=<base64>. Facebook, Messenger үүнийг og:image болгон харуулна.
+import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { ImageResponse } from '@vercel/og'
 import { shareMeta, decodeCfg } from '../src/share.js'
 
-export const config = { runtime: 'edge' }
-
-const asset = (name) => fetch(new URL(`./_assets/${name}`, import.meta.url)).then((r) => r.arrayBuffer())
+// Node.js орчин: edge дээр WebAssembly ажиллахгүй, файл уншиж чадахгүй байсан
+const asset = (name) => readFile(fileURLToPath(new URL(`./_assets/${name}`, import.meta.url)))
 // Golos-д ₮ байхгүй тул ₮-г Noto Sans-ийн жижиг хэсгээс авна
 const fonts = Promise.all([asset('golos-500.ttf'), asset('golos-800.ttf'), asset('tugrik-800.ttf'), asset('logo.png')])
 
@@ -61,7 +62,7 @@ function card(m, logoSrc, origin) {
   )
 }
 
-export default async function handler(req) {
+export async function GET(req) {
   const url = new URL(req.url)
   let raw = null
   try {
@@ -71,7 +72,7 @@ export default async function handler(req) {
   }
   const m = shareMeta(url.searchParams.get('t'), raw)
   const [regular, bold, tugrik, logo] = await fonts
-  const logoSrc = `data:image/png;base64,${btoa(String.fromCharCode(...new Uint8Array(logo)))}`
+  const logoSrc = `data:image/png;base64,${Buffer.from(logo).toString('base64')}`
   return new ImageResponse(card(m, logoSrc, url.origin), {
     width: 1200,
     height: 630,

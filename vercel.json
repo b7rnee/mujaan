@@ -5,5 +5,10 @@
       "source": "/s",
       "destination": "/api/s"
     }
-  ]
+  ],
+  "functions": {
+    "api/og.js": {
+      "includeFiles": "api/_assets/**"
+    }
+  }
 }
