@@ -8,6 +8,7 @@ import { getSteps } from './steps.jsx'
 import { Shell, TopBar, TypeSheet, SceneButton, StepNav, ActionBar, Summary, SceneLoading } from './AppView.jsx'
 import { describe } from './specs.js'
 import Home from './Home.jsx'
+import { appHash, decodeCfg, shareUrl } from './share.js'
 
 const Scene = lazy(() => import('./three/Scene.jsx'))
 
@@ -47,14 +48,14 @@ function readHash() {
   try {
     const p = new URLSearchParams(location.hash.slice(1))
     const type = TYPES.some((t) => t.id === p.get('t')) ? p.get('t') : 'kitchen'
-    const raw = p.get('c') ? JSON.parse(decodeURIComponent(escape(atob(p.get('c'))))) : null
+    const raw = p.get('c') ? decodeCfg(p.get('c')) : null
     return { type, cfg: sanitize(type, raw) }
   } catch {
     return { type: 'kitchen', cfg: structuredClone(DEFAULTS.kitchen) }
   }
 }
 
-const encode = (type, cfg) => `t=${type}&c=${btoa(unescape(encodeURIComponent(JSON.stringify(cfg))))}`
+const encode = appHash
 
 export default function App() {
   const [state, setState] = useState(() => {
@@ -119,7 +120,7 @@ export default function App() {
   }
 
   const share = async () => {
-    const url = location.href
+    const url = shareUrl(location.origin, type, cfg)
     const text = `${priceTitle}: ${formatMnt(price.low)} – ${formatMnt(price.high)} ₮`
     try {
       if (navigator.share) return await navigator.share({ title: 'Мужаан', text, url })

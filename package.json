@@ -9,12 +9,14 @@
     "preview": "vite preview",
     "test": "vitest run",
     "pitch:shots": "node pitch/shots.mjs",
-    "pitch": "node pitch/build.mjs"
+    "pitch": "node pitch/build.mjs",
+    "pitch:og": "node pitch/og.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/og": "^0.8.6",
     "jspdf": "^4.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
