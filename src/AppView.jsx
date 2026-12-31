@@ -141,8 +141,8 @@ export function StepNav({ titles, current, onPick }) {
   )
 }
 
-// Доод мөр: өмнөх алхам ба дараагийн алхам (нэрээр нь). Хэзээ ч юмаар дарагдахгүй.
-export function ActionBar({ canBack, atSummary, last, nextTitle, busy, onBack, onNext, onPdf }) {
+// Доод мөр (тогтмол): өмнөх алхам ба дараагийн алхам (нэрээр нь). Үнийн алхамд зүүн талд PDF, баруун талд Хуваалцах.
+export function ActionBar({ canBack, atSummary, last, nextTitle, busy, onBack, onNext, onPdf, onShare }) {
   return (
     <div className="flex shrink-0 gap-2 bg-sheet px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-1px_0_rgb(0_0_0/0.06)] lg:px-5 lg:pb-5 lg:pt-4">
       {canBack && (
@@ -160,13 +160,21 @@ export function ActionBar({ canBack, atSummary, last, nextTitle, busy, onBack, o
       >
         {atSummary ? (busy ? 'PDF бэлдэж байна…' : 'PDF татах') : last ? 'Үнийг харах' : `Дараах: ${nextTitle}`}
       </button>
+      {atSummary && (
+        <button type="button" onClick={onShare} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-mist px-4 text-[16px] font-semibold text-ink active:scale-[0.99]">
+          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+          </svg>
+          Хуваалцах
+        </button>
+      )}
     </div>
   )
 }
 
 // Үнийн алхам (нягт): үнэ + «барагцаа тооцоо» сануулга нэг карт дотор, задаргаа нягт мөрүүдээр.
-// PDF-ийг доод товчоор татна (давхар товч байхгүй).
-export function Summary({ price, title, onShare }) {
+// PDF, Хуваалцах товч доод тогтмол мөрөнд (гүйлгэх шаардлагагүй).
+export function Summary({ price, title }) {
   return (
     <>
       <div className="rounded-[22px] bg-mist px-4 py-4">
@@ -198,12 +206,6 @@ export function Summary({ price, title, onShare }) {
           ))}
         </ul>
       </section>
-      <button type="button" onClick={onShare} className="flex w-full items-center justify-center gap-2 rounded-full bg-mist px-4 py-3 text-[15px] font-semibold active:bg-[#e6e6e6]">
-        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
-        </svg>
-        Холбоос хуваалцах
-      </button>
     </>
   )
 }

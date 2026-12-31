@@ -196,7 +196,7 @@ export default function App() {
           <div className="px-4 pb-8 pt-1.5 lg:px-5 lg:pt-1">
             <StepNav titles={titles} current={Math.min(step, steps.length)} onPick={goStep} />
             <div key={`${type}-${step}`} className={`mt-5 animate-[settle_.25s_ease] ${atSummary ? 'space-y-4' : 'space-y-7'}`}>
-              {atSummary ? <Summary price={price} title={priceTitle} onShare={share} /> : steps[step].body}
+              {atSummary ? <Summary price={price} title={priceTitle} /> : steps[step].body}
             </div>
           </div>
         }
@@ -210,6 +210,7 @@ export default function App() {
             onBack={() => goStep(step - 1)}
             onNext={() => goStep(step + 1)}
             onPdf={downloadPdf}
+            onShare={share}
           />
         }
         toast={toast}
